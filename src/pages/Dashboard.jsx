@@ -18,14 +18,9 @@ import { detectAvailableBuckets } from '../utils/campaigns'
 import { exportDashboardPDF } from '../utils/exportPDF'
 import { exportDashboardData } from '../utils/exportToExcel'
 
-const brandThemes = {}
+import { pizzaTheme as defaultTheme } from '../utils/brandTheme'
 
-const defaultTheme = {
-  primary: '#ed343b', secondary: '#f6be44', bgBase: '#140b0e',
-  focusColor: 'rgba(237, 52, 59, 0.35)',
-  ambient1: 'rgba(183, 28, 39, 0.2)', ambient2: 'rgba(129, 140, 248, 0.15)',
-  sidebarBg: 'rgba(10, 10, 26, 0.55)',
-}
+const brandThemes = {}
 
 export function Dashboard() {
   const marcaId = 'pizza-deprizza'

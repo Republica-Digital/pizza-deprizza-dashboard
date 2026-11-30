@@ -1,0 +1,43 @@
+/* Official capture palette: black, white, orange and neutral surfaces. */
+:root {
+  --brand-black: #000000;
+  --brand-white: #ffffff;
+  --brand-accent: #f48416;
+  --brand-surface: #100f0f;
+  --brand-muted: #edebeb;
+  --mesh-color-1: rgba(244, 132, 22, .16);
+  --mesh-color-2: rgba(244, 132, 22, .06);
+  color-scheme: dark;
+  accent-color: var(--brand-accent);
+}
+
+body {
+  background: var(--brand-surface);
+  font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+.font-display { font-family: 'Montserrat', system-ui, sans-serif; }
+::selection { background: #f484164d; color: var(--brand-white); }
+
+.login-screen {
+  background: radial-gradient(ellipse at 20% 10%, #f4841626, transparent 65%), var(--brand-surface);
+}
+.login-card { background: #00000066; border-color: #f4841638; }
+.login-card p { color: var(--brand-muted); }
+.login-card button {
+  background: var(--brand-accent);
+  color: var(--brand-black);
+  transition: filter 150ms ease;
+}
+.login-card button:hover:not(:disabled) { filter: brightness(1.12); }
+.login-card input:focus-visible { border-color: var(--brand-accent); }
+.access-bar { background: var(--brand-black); border-bottom-color: #f4841633; }
+.format-toolbar button[aria-pressed=true] {
+  background: var(--brand-accent);
+  color: var(--brand-black);
+}
+.glass-card { border-color: #edebeb1a; }
+.glass-card:hover { border-color: #f484164d; }
+.recharts-default-tooltip { background: var(--brand-surface) !important; }
+
+/* Platform series and positive/negative indicators keep their semantic colors. */
