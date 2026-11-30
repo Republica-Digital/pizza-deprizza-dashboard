@@ -9,3 +9,11 @@ Cada punto se guarda por mes y sección. La vista cliente muestra los foquitos c
 Los puntos se vinculan a la estructura del elemento, sin coordenadas fijas. Las tarjetas, gráficas, encabezados y filas de tabla tienen anclas semánticas para conservar la asociación cuando cambian sus valores. El resto de elementos utiliza su posición en la estructura de la página. Si un elemento deja de estar disponible, el hallazgo aparece arriba como un punto accesible, de modo que todavía puede consultarse, editarse o borrarse.
 
 Las gráficas SVG y los contenidos incrustados se seleccionan como elementos completos; no se accede al interior de documentos externos. Una modificación estructural del dashboard puede requerir volver a crear la asociación de un elemento genérico.
+
+## Tarjetas individuales
+
+Cada punto puede contener varios hallazgos. Cada hallazgo tiene un título propio y un recuadro, con uno o varios textos en formato de párrafo, viñetas o numeración. En las listas, cada renglón se muestra como un elemento independiente.
+
+**Agregar imagen a este hallazgo** coloca la imagen en esa tarjeta, junto a su descripción. Se pueden agregar varias imágenes y textos. En escritorio, las imágenes aparecen a la izquierda y el texto a la derecha; en pantallas pequeñas se apilan. Sin imágenes, el texto ocupa todo el ancho. Aprendizajes y recomendaciones utiliza el mismo editor y diseño.
+
+Las tarjetas se pueden ordenar y eliminar por separado. Los bloques anteriores se muestran en una tarjeta conservando su contenido y formato; adquieren la asociación de tarjeta al editarlos. Los títulos se incluyen en PDF y Excel. La información se guarda como bloques planos con metadatos `findingId` y `findingTitle`, compatibles con el Apps Script existente; no requiere volver a configurarlo.

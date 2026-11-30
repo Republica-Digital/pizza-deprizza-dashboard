@@ -1,8 +1,9 @@
 // Text summaries integrate with the original Excel report; PDF receives a rich appendix.
+import {exportFindingBlocks} from './findingCards.js'
 export function editorialRows(document,month) {
   return [
-    ...Object.entries(document.groups).filter(([,g])=>g.blocks.length).map(([id,g])=>({mes:month,tipo:'hallazgo',seccion:id.split(':')[0],titulo:g.label,descripcion:g.blocks.map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')})),
-    ...(document.recommendations.length?[{mes:month,tipo:'aprendizaje',seccion:'conclusiones',titulo:'Aprendizajes y recomendaciones',descripcion:document.recommendations.map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')}]:[]),
+    ...Object.entries(document.groups).filter(([,g])=>g.blocks.length).map(([id,g])=>({mes:month,tipo:'hallazgo',seccion:id.split(':')[0],titulo:g.label,descripcion:exportFindingBlocks(g.blocks).map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')})),
+    ...(document.recommendations.length?[{mes:month,tipo:'aprendizaje',seccion:'conclusiones',titulo:'Aprendizajes y recomendaciones',descripcion:exportFindingBlocks(document.recommendations).map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')}]:[]),
   ]
 }
 export async function appendEditorialPDF(pdf,document,brandName,month) {
@@ -17,7 +18,7 @@ export async function appendEditorialPDF(pdf,document,brandName,month) {
   for(const group of groups) {
     room(20);pdf.setTextColor(180,30,40);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.text(group.label,M,y);y+=9
     let n=0
-    for(const b of group.blocks) {
+    for(const b of exportFindingBlocks(group.blocks)) {
       if(b.type==='image') {
         const image=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=b.src})
         const canvas=documentOwner().createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0)

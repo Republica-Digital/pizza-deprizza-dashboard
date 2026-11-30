@@ -11,6 +11,11 @@ export function validateDocument(input, month) {
     return rows.map(b => {
       if (!['paragraph','h2','h3','bullet','number','image'].includes(b.type)) fail('Formato no permitido')
       const out = { id: text(b.id,100), type:b.type, text:text(b.text || ''), color:/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#ffffff', size:[14,16,18,20,24,28,32].includes(b.size) ? b.size : 16, bold:!!b.bold, italic:!!b.italic, underline:!!b.underline }
+      if (b.findingId !== undefined) {
+        out.findingId = text(b.findingId,100)
+        if (!/^[a-zA-Z0-9_-]{1,100}$/.test(out.findingId)) fail('Hallazgo no válido')
+        out.findingTitle = text(b.findingTitle || '',150)
+      }
       if (b.type === 'image') {
         if (!imageReference(b.src,month)) fail('Sube la imagen desde el editor del periodo seleccionado.')
         out.src = b.src
