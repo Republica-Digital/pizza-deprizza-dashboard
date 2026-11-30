@@ -1,12 +1,13 @@
-export function BrandLogo({ className = '' }) {
+export function BrandLogo({ className = '', compact = false }) {
   return (
     <img
-      src="/brand/pizza-deprizza-logo.png"
+      src={compact ? '/favicon.ico?v=deprizza' : '/brand/pizza-deprizza-logo.png'}
       alt="Pizza Deprizza"
-      width={201}
-      height={60}
+      width={compact ? 48 : 201}
+      height={compact ? 48 : 60}
       className={`brand-logo ${className}`}
       draggable={false}
     />
   )
 }
+

@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { RefreshCw, Maximize2, Minimize2, FileDown, FileSpreadsheet, Loader } from 'lucide-react'
 import { formatMonthLong } from '../../utils/format'
-import { BrandLogo } from '../ui/BrandLogo'
 import { DateRangePicker } from './DateRangePicker'
 
 export function Header({
@@ -44,7 +43,6 @@ export function Header({
             {subtitle}
           </h2>
           <div className="flex items-center gap-3 flex-wrap mt-2">
-            <BrandLogo className="header-logo" />
             {filterMode === 'month' && selectedMonth && (
               <span className="text-white/40 font-normal"> {formatMonthLong(selectedMonth)}</span>
             )}

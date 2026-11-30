@@ -41,8 +41,8 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
       }}
     >
       <div className="flex flex-col h-full p-4">
-        <div className={`flex items-center mb-6 mt-1 px-1 ${collapsed ? 'justify-center' : ''}`}>
-          <BrandLogo className={collapsed ? 'sidebar-logo sidebar-logo-collapsed' : 'sidebar-logo'} />
+        <div className={`flex items-center min-h-[60px] mb-6 mt-1 px-1 ${collapsed ? 'justify-center' : ''}`}>
+          <BrandLogo compact={collapsed} className={collapsed ? 'sidebar-logo sidebar-logo-collapsed' : 'sidebar-logo'} />
         </div>
 
 
