@@ -1,3 +1,6 @@
+import {ALL_PLAZAS,availablePlazas,filterPlaza} from '../../utils/plazas.js'
+import {projectionActual} from '../../utils/reportData.js'
+import {PlazaTabs} from '../ui/PlazaBreakdown'
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Target, ChevronLeft, ChevronRight, TrendingUp, CheckCircle2, AlertCircle, XCircle } from 'lucide-react'
@@ -404,8 +407,13 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
     [allRows, platform]
   )
 
+  const [selectedPlaza,setSelectedPlaza]=useState(ALL_PLAZAS)
+  const plazas=useMemo(()=>availablePlazas(platRows),[platRows])
+  useEffect(()=>{if(selectedPlaza!==ALL_PLAZAS&&!plazas.some(p=>p.key===selectedPlaza))setSelectedPlaza(ALL_PLAZAS)},[plazas,selectedPlaza])
+  const scopedRows=useMemo(()=>filterPlaza(platRows,selectedPlaza),[platRows,selectedPlaza])
+
   // Groups available (same logic as PaidMediaSection)
-  const groups = useMemo(() => getGroups(platRows), [platRows])
+  const groups = useMemo(() => getGroups(scopedRows), [scopedRows])
 
   const [selectedGroup, setSelectedGroup] = useState(() => groups[0]?.key || 'mensual')
   const [localObjective, setLocalObjective] = useState(null)
@@ -426,8 +434,8 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
 
   // Rows for selected group (all months)
   const groupRows = useMemo(
-    () => platRows.filter(r => tipoCampanaToBucket(r.tipo_campana || 'AON') === selectedGroup),
-    [platRows, selectedGroup]
+    () => scopedRows.filter(r => tipoCampanaToBucket(r.tipo_campana || 'AON') === selectedGroup),
+    [scopedRows, selectedGroup]
   )
 
   // "Real" mes a mes, calculado desde Campañas (o desde GoogleAds si platform=google) —
@@ -477,17 +485,18 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
         }
       } else {
         const objKey = campaignMetricKey({ objetivo_detectado: r.objetivo || r.metrica })
-        real = monthlyPerf[r.mes]?.[objKey]?.resultado || 0
+        real = projectionActual(r,allCampanas).resultado
       }
       const enrichedRow = { ...r, real, proyeccion: safeNumber(r.proyeccion) }
       if (!map.has(key)) map.set(key, [])
-      map.get(key).push(enrichedRow)
+      const previous=map.get(key).find(row=>row.mes===r.mes)
+      if(previous){previous.real+=real;previous.proyeccion+=safeNumber(r.proyeccion)}else map.get(key).push(enrichedRow)
     }
     return Array.from(map.entries()).map(([key, rows]) => ({
       key,
       rows: rows.sort((a, b) => String(a.mes).localeCompare(String(b.mes))),
     }))
-  }, [groupRows, activeObjective, rowObjectiveKey, monthlyPerf, platform])
+  }, [groupRows, activeObjective, rowObjectiveKey, monthlyPerf, platform, allCampanas])
 
   const handleObjectiveChange = (obj) => {
     setLocalObjective(obj)
@@ -566,6 +575,7 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
       </div>
 
       {/* Carousel */}
+      <div className="px-5 pt-4"><PlazaTabs options={plazas} selected={selectedPlaza} onSelect={setSelectedPlaza}/></div>
       <div className="p-5">
         <MetricCarousel
           metrics={metrics}

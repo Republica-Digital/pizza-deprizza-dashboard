@@ -1,3 +1,6 @@
+import {ALL_PLAZAS,availablePlazas,filterPlaza} from '../../utils/plazas.js'
+import {projectionActual} from '../../utils/reportData.js'
+import {PlazaBreakdown} from '../ui/PlazaBreakdown'
 import { useMemo, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Facebook, Instagram, Users, Eye, Heart, TrendingUp, Megaphone, DollarSign, BarChart2, ChevronDown, ChevronUp, Target, LineChart } from 'lucide-react'
@@ -228,6 +231,7 @@ function ObjectiveResultCard({ card, accent, delay = 0 }) {
 
 export function PaidMediaSection({ platform, month, campanas, allCampanas = [], proyecciones, accent, hallazgos = [], observaciones = [] }) {
   const [bucket, setBucket] = useState('mensual')
+  const [selectedPlaza,setSelectedPlaza]=useState(ALL_PLAZAS)
   const [breakdownOpen, setBreakdownOpen] = useState(false)
   const paidHallazgos = useMemo(() => mergeLegacyObservations(
     (hallazgos || []).filter(h => String(h.seccion || '').toLowerCase() === `${platform}-paid`),
@@ -246,6 +250,12 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
     () => (proyecciones || []).filter(p => normPlat(p.plataforma) === platform && p.mes === month),
     [proyecciones, platform, month]
   )
+
+  const platformCampaigns=useMemo(()=>(campanas||[]).filter(c=>getCampaignPlatform(c)===platform),[campanas,platform])
+  const plazas=useMemo(()=>availablePlazas(platformCampaigns,platProy),[platformCampaigns,platProy])
+  useEffect(()=>{if(selectedPlaza!==ALL_PLAZAS&&!plazas.some(p=>p.key===selectedPlaza))setSelectedPlaza(ALL_PLAZAS)},[plazas,selectedPlaza])
+  const detailCampaigns=useMemo(()=>filterPlaza(platformCampaigns,selectedPlaza),[platformCampaigns,selectedPlaza])
+  const detailProy=useMemo(()=>filterPlaza(platProy,selectedPlaza),[platProy,selectedPlaza])
 
   // Previous month proyecciones for variation
   const pm = prevMonth(month)
@@ -269,7 +279,7 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
     [allCampanas, platform, py]
   )
 
-  const groups = useMemo(() => getGroups(platProy), [platProy])
+  const groups = useMemo(() => getGroups(detailProy), [detailProy])
 
   // Auto-select first bucket that has data if 'mensual' has none
   useEffect(() => {
@@ -324,16 +334,16 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
   }, [platformPerformance, prevPlatformPerformance, yearPlatformPerformance, projectionSummary])
 
   const groupPerformance = useMemo(
-    () => buildCampaignPerformance(campanas, platform, bucket),
-    [campanas, platform, bucket]
+    () => buildCampaignPerformance(detailCampaigns, platform, bucket),
+    [detailCampaigns, platform, bucket]
   )
 
   // Filas del grupo seleccionado
   const groupRows = useMemo(
-    () => platProy
+    () => detailProy
       .filter(r => tipoCampanaToBucket(r.tipo_campana || 'AON') === bucket)
       .map(r => {
-        const actual = findCampaignPerformance(groupPerformance, r)
+        const actual = projectionActual(r,detailCampaigns)
         return {
           ...r,
           _realFromCampaign: actual?.resultado || 0,
@@ -341,16 +351,16 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
         }
       })
       .sort((a, b) => safeNumber(b._realFromCampaign) - safeNumber(a._realFromCampaign)),
-    [platProy, bucket, groupPerformance]
+    [detailProy, bucket, detailCampaigns]
   )
 
   // Mapa objetivo → inversión para el grupo actual
   const objInvMap = useMemo(
-    () => buildObjectiveInversionMap(campanas, platform, bucket),
-    [campanas, platform, bucket]
+    () => buildObjectiveInversionMap(detailCampaigns, platform, bucket),
+    [detailCampaigns, platform, bucket]
   )
 
-  const groupInversion = useMemo(() => campanaInversion(campanas, platform, bucket), [campanas, platform, bucket])
+  const groupInversion = useMemo(() => campanaInversion(detailCampaigns, platform, bucket), [detailCampaigns, platform, bucket])
   const groupLabel     = groups.find(g => g.key === bucket)?.label || bucket
   const prevInversion = useMemo(() => campanaInversion((allCampanas || []).filter(r => r.mes === pm), platform, null), [allCampanas, platform, pm])
   const yearInversion = useMemo(() => campanaInversion((allCampanas || []).filter(r => r.mes === py), platform, null), [allCampanas, platform, py])
@@ -414,6 +424,8 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
             </div>
           )}
 
+          <PlazaBreakdown options={plazas} selected={selectedPlaza} onSelect={setSelectedPlaza} campaigns={platformCampaigns} projections={platProy} platform={platform}/>
+
           {/* ── 3. Desglose por campañas (colapsable, cerrado por default) ── */}
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] overflow-hidden">
             <button
@@ -458,6 +470,7 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
                     {groupRows.length > 0 ? (
                       <DataTable
                         columns={[
+                          { key: 'plaza', label: 'Plaza', render: value=>value||'Sin plaza' },
                           { key: 'objetivo', label: 'Objetivo', bold: true,
                             render: v => <span className="capitalize">{v || '—'}</span> },
                           { key: 'metrica', label: 'Métrica',
@@ -507,8 +520,8 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
                               if (!inv || !real) return <span className="text-white/30">—</span>
                               const cprReal = isCPM(r.metrica || r.objetivo) ? (inv / real) * 1000 : inv / real
                               // Leer CPR meta del sheet (cpr_meta de la fila de proyección de este grupo)
-                              const cprMeta = getGroupCPRMeta(platProy, platform, bucket, metricKey)
-                                || getGroupCPRMeta(platProy, platform, bucket, objKey)
+                              const cprMeta = getGroupCPRMeta(detailProy, platform, bucket, metricKey)
+                                || getGroupCPRMeta(detailProy, platform, bucket, objKey)
                               if (!cprMeta) return <span className="text-white/30">—</span>
                               // Variación: si CPR real < meta → bueno (positivo), CPR real > meta → malo (negativo)
                               const pct = ((cprMeta - cprReal) / cprMeta) * 100

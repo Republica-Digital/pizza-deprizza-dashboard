@@ -1,7 +1,8 @@
+import {projectionActual} from './reportData.js'
+import {recommendationExportSections} from './recommendationGroups.js'
 import ExcelJS from 'exceljs'
-import FileSaver from 'file-saver'
-import { formatMonthShort, formatMonthLong, safeNumber } from './format'
-import { buildCampaignPerformance, getCampaignPlatform, tipoCampanaToBucket, bucketToLabel } from './campaigns'
+import { formatMonthShort, formatMonthLong, safeNumber } from './format.js'
+import { buildCampaignPerformance, getCampaignPlatform, tipoCampanaToBucket, bucketToLabel } from './campaigns.js'
 
 const v = (val) => safeNumber(val, 0)
 const normP  = s => String(s || '').toLowerCase().trim()
@@ -20,9 +21,9 @@ const pctDelta = (act, ant) => {
 
 // ── Brand palette ──────────────────────────────────────────────────────────
 const BRAND_HEX = {
-  botanera: 'FF6B00', chamoy: 'A855F7', pacific: '3B82F6', default: 'ED343B',
+  botanera: 'FF6B00', chamoy: 'A855F7', pacific: '3B82F6', 'pizza-deprizza':'F48416', default: 'F48416',
 }
-const DARK_BG  = '1E293B'
+const DARK_BG  = '100F0F'
 const ALT_ROW  = 'F8F9FD'
 const WHITE    = 'FFFFFF'
 
@@ -135,25 +136,11 @@ function cleanWorkbookValues(wb) {
   })
 }
 
-function downloadWorkbook(buffer, filename) {
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  })
-  const saveWorkbookAs = FileSaver?.saveAs || FileSaver?.default || FileSaver
-
-  if (typeof saveWorkbookAs === 'function') {
-    saveWorkbookAs(blob, filename)
-    return
-  }
-
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  setTimeout(() => URL.revokeObjectURL(url), 5000)
+function downloadWorkbook(buffer,filename) {
+  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+  const url=URL.createObjectURL(blob),anchor=document.createElement('a')
+  anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 
 const INVESTMENT_PLATFORMS = ['meta', 'facebook', 'instagram', 'tiktok']
@@ -371,7 +358,7 @@ function withTimeout(promise, ms, message) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-export async function exportDashboardData({ brandConfig, filteredData, allData, selectedMonth, onProgress }) {
+export async function exportDashboardData({ brandConfig, filteredData, allData, selectedMonth, onProgress, editorialDocument, download = true }) {
   const marcaId    = brandConfig?.marca_id || brandConfig?.id || 'default'
   const nombre     = brandConfig?.nombre   || marcaId
   const accent     = (BRAND_HEX[marcaId] || BRAND_HEX.default).toUpperCase()
@@ -424,7 +411,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
 
       const seg = v(act.seguidores), newSeg = v(act.nuevos_seguidores)
       const alc = v(act[alcF]),      int    = v(act.interacciones)
-      const inv = v(act.inversion)
+      const inv = (filteredData.campanas || []).filter(c=>getCampaignPlatform(c)===plat).reduce((sum,c)=>sum+v(c.inversion),0)
       totalSeg += seg; totalAlc += alc; totalInt += int; totalInv += inv
 
       const row = ws.addRow([plat.charAt(0).toUpperCase() + plat.slice(1), seg, '', newSeg, '', alc, '', int, '', inv])
@@ -437,6 +424,9 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
       row.getCell(6).numFmt = '#,##0'; row.getCell(8).numFmt = '#,##0'
       row.getCell(10).numFmt = '$#,##0.00'
     }
+
+    const hybridInvestment = (filteredData.campanas || []).filter(c=>getCampaignPlatform(c)==='meta').reduce((sum,c)=>sum+v(c.inversion),0)
+    if(hybridInvestment){const row=ws.addRow(['Meta - Híbridas','','','','','','','','',hybridInvestment]);applyBody(row,N,false);row.getCell(10).numFmt='$#,##0.00';totalInv+=hybridInvestment}
 
     // Totals
     addBlank(ws)
@@ -767,7 +757,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
         const groupRows = platProy
           .filter(p => tipoCampanaToBucket(p.tipo_campana || 'AON') === bKey)
           .map(p => {
-            const actual = findPerformance(groupPerformance, p)
+            const actual = projectionActual(p,filteredData.campanas || [])
             return {
               ...p,
               _realFromCampaign: actual?.resultado || 0,
@@ -1005,6 +995,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
       const keys = [row.objetivo, row.metrica].map(normK).filter(Boolean)
       return (filteredData.campanas || [])
         .filter(c => getCampaignPlatform(c) === rowPlatform)
+        .filter(c => !row.plaza || normK(c.plaza) === normK(row.plaza))
         .filter(c => (c._bucket || tipoCampanaToBucket(c.tipo_campana)) === rowBucket)
         .filter(c => keys.includes(normK(c._objective || c.objetivo_detectado || c.objetivo || '')))
         .reduce((sum, c) => sum + v(c.resultado), 0)
@@ -1015,6 +1006,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
       const keys = [row.objetivo, row.metrica].map(normK).filter(Boolean)
       return (filteredData.campanas || [])
         .filter(c => getCampaignPlatform(c) === rowPlatform)
+        .filter(c => !row.plaza || normK(c.plaza) === normK(row.plaza))
         .filter(c => (c._bucket || tipoCampanaToBucket(c.tipo_campana)) === rowBucket)
         .filter(c => keys.includes(normK(c._objective || c.objetivo_detectado || c.objetivo || '')))
         .reduce((sum, c) => sum + v(c.inversion), 0)
@@ -1025,7 +1017,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
 
       r = ws.addRow([plat.charAt(0).toUpperCase() + plat.slice(1)])
       applySubtitle(ws, r, 8, '16A34A')
-      r = ws.addRow(['Métrica / Objetivo', 'Tipo Campaña', 'Meta', 'Real', 'Cumplimiento', 'Gap', 'Inversión', 'CPR'])
+      r = ws.addRow(['Métrica / Objetivo / Plaza', 'Tipo Campaña', 'Meta', 'Real', 'Cumplimiento', 'Gap', 'Inversión', 'CPR / mil alcanzados'])
       applyHeader(r, 8, DARK_BG)
 
       rows.forEach((p, i) => {
@@ -1033,9 +1025,9 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
         const inv = invForProjection(p)
         const cumpl = meta > 0 ? real / meta : null
         const gap   = meta > 0 ? real - meta : null
-        const cpr   = real > 0 ? inv / real : null
+        const cpr   = real > 0 ? inv / real * (isCPM(p.metrica || p.objetivo) ? 1000 : 1) : null
         const row   = ws.addRow([
-          p.metrica || p.objetivo || '—', p.tipo_campana || 'AON',
+          `${p.metrica || p.objetivo || '-'}${p.plaza ? ' / '+p.plaza : ''}`, p.tipo_campana || 'AON',
           meta, real, '', gap || 0, inv, cpr || 0,
         ])
         applyBody(row, 8, i % 2 === 1)
@@ -1368,6 +1360,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
       const keys = [row.objetivo, row.metrica].map(normK).filter(Boolean)
       return (filteredData.campanas || [])
         .filter(c => getCampaignPlatform(c) === rowPlatform)
+        .filter(c => !row.plaza || normK(c.plaza) === normK(row.plaza))
         .filter(c => (c._bucket || tipoCampanaToBucket(c.tipo_campana)) === rowBucket)
         .filter(c => keys.includes(normK(c._objective || c.objetivo_detectado || c.objetivo || '')))
         .reduce((sum, c) => sum + v(c.resultado), 0)
@@ -1411,6 +1404,21 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
   // ═══════════════════════════════════════════════════════════════════════════
   // SAVE
   // ═══════════════════════════════════════════════════════════════════════════
+  if (editorialDocument) {
+    for (const group of recommendationExportSections(editorialDocument.recommendations)) {
+      const ws = wb.addWorksheet(group.label,{properties:{tabColor:{argb:accent}}})
+      let row=ws.addRow([group.label+' - '+monthLabel]);applyTitle(ws,row,3,accent);addBlank(ws)
+      row=ws.addRow(['Título','Contenido','Imagen']);applyHeader(row,3,DARK_BG)
+      const byCard=new Map()
+      for(const block of group.blocks){const key=block.findingId||'legacy';if(!byCard.has(key))byCard.set(key,{title:block.findingTitle||group.label,blocks:[]});byCard.get(key).blocks.push(block)}
+      for(const card of byCard.values()) {
+        const text=card.blocks.filter(b=>b.type!=='image').map(b=>b.text).join('\n')
+        const images=card.blocks.filter(b=>b.type==='image').map(b=>b.text||'Imagen guardada en el dashboard').join('\n')
+        const r=ws.addRow([card.title,text,images]);applyBody(r,3,false);r.height=Math.min(160,Math.max(40,(text.split('\n').length+2)*15));r.alignment={wrapText:true,vertical:'top'}
+      }
+      ws.getColumn(1).width=32;ws.getColumn(2).width=90;ws.getColumn(3).width=36
+    }
+  }
   onProgress?.('Limpiando datos del archivo...')
   cleanWorkbookValues(wb)
   onProgress?.('Preparando archivo Excel...')
@@ -1422,5 +1430,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
   )
   const safeName = nombre.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ ]/g, '').trim().replace(/\s+/g, '_')
   onProgress?.('Descargando Excel...')
-  downloadWorkbook(buffer, `Dashboard_${safeName}_${selectedMonth}.xlsx`)
+  const filename=`Dashboard_${safeName}_${selectedMonth}.xlsx`
+  if(download)downloadWorkbook(buffer,filename)
+  return {buffer,filename,workbook:wb}
 }

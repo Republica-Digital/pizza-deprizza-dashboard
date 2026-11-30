@@ -15,8 +15,6 @@ import { InsightsProvider, PageInsights, Recommendations } from '../components/e
 import { ProyeccionesSection } from '../components/sections/ProyeccionesSection'
 import { PlatformHistory, CompetenciaHistory } from '../components/sections/Historical'
 import { detectAvailableBuckets } from '../utils/campaigns'
-import { exportDashboardPDF } from '../utils/exportPDF'
-import { exportDashboardData } from '../utils/exportToExcel'
 
 import { pizzaTheme as defaultTheme } from '../utils/brandTheme'
 
@@ -90,6 +88,7 @@ export function Dashboard() {
     setExportStatus('Generando PDF…')
     try {
       const {document: editorialDocument} = await api(`action=notes&month=${selectedMonth}`)
+      const {exportDashboardPDF}=await import('../utils/exportPDF')
       await exportDashboardPDF({
         editorialDocument,
         brandConfig,
@@ -104,8 +103,8 @@ export function Dashboard() {
       setExportStatus(null)
     } catch (err) {
       console.error('PDF export error:', err)
-      setExportStatus('Error al exportar PDF')
-      setTimeout(() => setExportStatus(null), 3000)
+      setExportStatus(`Error al exportar PDF: ${err?.message || 'Intenta nuevamente.'}`)
+      setTimeout(() => setExportStatus(null), 8000)
     }
   }, [canExport, brandConfig, filteredData, data, selectedMonth, features])
 
@@ -114,7 +113,9 @@ export function Dashboard() {
     setExportStatus('Generando Excel…')
     try {
       const {document: editorialDocument} = await api(`action=notes&month=${selectedMonth}`)
+      const {exportDashboardData}=await import('../utils/exportToExcel')
       await exportDashboardData({
+        editorialDocument,
         brandConfig,
         filteredData: {...filteredData, hallazgos: editorialRows(editorialDocument, selectedMonth)},
         allData: data,
@@ -207,10 +208,12 @@ export function Dashboard() {
             setPresentationMode={setPresentationMode}
             onExportPDF={handleExportPDF}
             onExportExcel={handleExportExcel}
-            isExporting={!!exportStatus}
+            isExporting={!!exportStatus&&!exportStatus.startsWith('Error')}
             exportStatus={exportStatus}
             canExport={canExport}
           />
+
+          {exportStatus&&<div data-insight-ui className="export-notice" role={exportStatus.startsWith('Error')?'alert':'status'}>{exportStatus}</div>}
 
           {/* Range mode indicator */}
           {filterMode === 'range' && (

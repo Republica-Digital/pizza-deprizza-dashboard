@@ -73,3 +73,32 @@
 .finding-item-label{text-transform:capitalize}
 @media(max-width:1100px){.recommendation-columns{grid-template-columns:minmax(0,1fr)}.recommendation-column .finding-edit-card .finding-card-body.with-images{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
 @media(max-width:640px){.recommendation-column{padding:1rem}.recommendation-column .finding-card-body.with-images,.recommendation-column .finding-edit-card .finding-card-body.with-images{grid-template-columns:minmax(0,1fr)}.recommendations-page-heading h1{font-size:22px}}
+
+.plaza-breakdown{border:1px solid #ffffff20;border-radius:1rem;background:#ffffff04;padding:1.25rem;margin-top:1.5rem}
+.plaza-breakdown>header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;color:#f48416}
+.plaza-breakdown h3{font-size:18px;font-weight:700;color:#fff}
+.plaza-breakdown header p{font-size:12px;color:#ffffff80;margin-top:.25rem}
+.plaza-tabs{display:flex;flex-wrap:wrap;gap:.45rem}
+.plaza-tabs button{font-size:12px;font-weight:600;border:1px solid #ffffff25;border-radius:999px;background:#ffffff06;padding:.5rem .8rem;color:#ffffffa6;transition:background .15s}
+.plaza-tabs button:hover{background:#ffffff14}
+.plaza-tabs button[aria-pressed=true]{background:#f4841626;border-color:#f4841680;color:#f9b36e}
+.plaza-breakdown>h4{font-weight:700;font-size:15px;margin:1.25rem 0 .8rem}
+.plaza-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.plaza-totals>div{border:1px solid #ffffff12;background:#0002;border-radius:.75rem;padding:1rem;min-width:0}
+.plaza-totals span{font-size:11px;color:#ffffff80;display:block;margin-bottom:.4rem}
+.plaza-totals strong{font-size:20px;overflow-wrap:anywhere}
+.plaza-objectives{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin-top:.75rem}
+.plaza-objectives article{background:#0002;border:1px solid #ffffff12;border-radius:.75rem;padding:1rem}
+.plaza-objectives h5{font-size:13px;font-weight:700;margin-bottom:.75rem;color:#f9b36e}
+.plaza-objectives article>div{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.plaza-objectives span{font-size:11px;color:#ffffff80}
+.plaza-objectives strong{display:block;font-size:17px;color:#fff;margin-top:.35rem}
+@media(max-width:700px){.plaza-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.plaza-totals strong{font-size:17px}}
+.export-notice{position:fixed;bottom:20px;right:20px;max-width:min(440px,calc(100vw - 40px));z-index:95;padding:1rem 1.2rem;border:1px solid #f4841655;border-radius:.8rem;background:#100f0ff5;color:#fff;font-size:13px;box-shadow:0 8px 30px #0007}
+.plaza-campaigns{margin-top:1rem;border-top:1px solid #ffffff15;padding-top:1rem}
+.plaza-campaigns>summary{font-size:13px;font-weight:600;cursor:pointer;color:#ffffffb3}
+.plaza-campaign-table{overflow-x:auto;margin-top:.75rem}
+.plaza-campaign-table table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}
+.plaza-campaign-table th,.plaza-campaign-table td{padding:.8rem;text-align:left;border-bottom:1px solid #ffffff12;vertical-align:top}
+.plaza-campaign-table th{color:#ffffff80;font-size:11px;font-weight:600;background:#ffffff04}
+.plaza-campaign-table td:first-child{max-width:320px;overflow-wrap:anywhere}

@@ -80,6 +80,7 @@ export function Header({
           <div className="relative" ref={exportRef}>
             <button
               onClick={() => setExportMenuOpen(!exportMenuOpen)}
+              disabled={isExporting}
               className="glass-strong p-2.5 rounded-xl text-white/60 hover:text-white hover:bg-white/15 transition-all"
               title="Exportar"
             >

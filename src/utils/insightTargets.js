@@ -37,6 +37,7 @@ export function resolveInsightTarget(root, descriptor) {
 export function insightElementLabel(element) {
   const anchor = element.closest('[data-insight-anchor]')
   const text = element.getAttribute('aria-label') || element.getAttribute('title')
+    || anchor?.getAttribute('aria-label')
     || anchor?.querySelector('h1,h2,h3')?.textContent
     || anchor?.getAttribute('data-insight-anchor')?.replace(/^(kpi|chart|section|table-row)-/, '')
     || element.textContent || element.getAttribute('alt') || element.localName
