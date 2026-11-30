@@ -3,7 +3,7 @@ import {
   Activity, ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Eye, Heart, LineChart, Target, Trophy, Users,
   Wallet, Zap, SlidersHorizontal, RotateCcw, TrendingUp, TrendingDown,
 } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { ChartCard, MultiMetricLineChart } from '../ui/Charts'
 import { SectionHeader, EmptyState } from '../ui/SectionHeader'
 import { safeNumber, formatMonthShort, formatMonthLong, formatNumber, formatCurrency, formatPercent, formatPercentPlain } from '../../utils/format'
@@ -448,7 +448,7 @@ export function AccountHistoricalCarousel({ historical, campanas = [], selectedM
 
 export function PlatformHistory({ platform, historical = [], campanas = [], currentMonth, theme }) {
   const navigate = useNavigate()
-  const { marcaId } = useParams()
+  const marcaId = 'pizza-deprizza'
   const rows = useMemo(() => buildPlatformHistory(historical, platform, 12, currentMonth), [historical, platform, currentMonth])
   const cfg = getSocialMetricConfig(platform)
   const label = platform === 'instagram' ? 'Instagram' : platform === 'tiktok' ? 'TikTok' : 'Facebook'
@@ -555,7 +555,7 @@ function CompetitionMetricPanel({ metricConfig, competitors, series, defaultSele
 
 export function CompetenciaHistory({ platform, allData = [], currentMonth, brandId, brandConfig }) {
   const navigate = useNavigate()
-  const { marcaId } = useParams()
+  const marcaId = 'pizza-deprizza'
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
   const accent = cfg.accent
   const label = cfg.label

@@ -10,7 +10,7 @@ import { DataTable } from '../ui/DataTable'
 import { PlatformSubnav } from '../ui/PlatformSubnav'
 import { CampaignToggle } from '../ui/CampaignToggle'
 import { safeNumber, formatNumber, formatCurrency, formatDecimal, truncTo, prevMonth, pctChange } from '../../utils/format'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { buildCampaignPerformance, getCampaignPlatform, tipoCampanaToBucket, bucketToLabel } from '../../utils/campaigns'
 
 const PLATFORM_CONFIG = {
@@ -547,7 +547,7 @@ export function SocialSection({
 }) {
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
   const navigate = useNavigate()
-  const { marcaId } = useParams()
+  const marcaId = 'pizza-deprizza'
   const activeMonth = data?.mes || null
 
   if (loading) {

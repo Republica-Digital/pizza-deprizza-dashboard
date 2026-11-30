@@ -1,7 +1,7 @@
-import { NavLink, useParams } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 
 export function PlatformSubnav({ platform, accent = '#a78bfa' }) {
-  const { marcaId } = useParams()
+  const marcaId = 'pizza-deprizza'
 
   const items = [
     { to: `/dashboard/${marcaId}/${platform}`, label: 'Desempeño', end: true },

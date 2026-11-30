@@ -16,6 +16,10 @@ export function validateDocument(input, month) {
         if (!/^[a-zA-Z0-9_-]{1,100}$/.test(out.findingId)) fail('Hallazgo no válido')
         out.findingTitle = text(b.findingTitle || '',150)
       }
+      if (b.findingCategory !== undefined) {
+        if (!['learning','recommendation'].includes(b.findingCategory)) fail('Categoría no válida')
+        out.findingCategory = b.findingCategory
+      }
       if (b.type === 'image') {
         if (!imageReference(b.src,month)) fail('Sube la imagen desde el editor del periodo seleccionado.')
         out.src = b.src

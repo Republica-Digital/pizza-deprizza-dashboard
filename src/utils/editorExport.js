@@ -1,14 +1,15 @@
 // Text summaries integrate with the original Excel report; PDF receives a rich appendix.
 import {exportFindingBlocks} from './findingCards.js'
+import {recommendationExportSections} from './recommendationGroups.js'
 export function editorialRows(document,month) {
   return [
     ...Object.entries(document.groups).filter(([,g])=>g.blocks.length).map(([id,g])=>({mes:month,tipo:'hallazgo',seccion:id.split(':')[0],titulo:g.label,descripcion:exportFindingBlocks(g.blocks).map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')})),
-    ...(document.recommendations.length?[{mes:month,tipo:'aprendizaje',seccion:'conclusiones',titulo:'Aprendizajes y recomendaciones',descripcion:exportFindingBlocks(document.recommendations).map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')}]:[]),
+    ...recommendationExportSections(document.recommendations).map(group=>({mes:month,tipo:group.type,seccion:'conclusiones',titulo:group.label,descripcion:exportFindingBlocks(group.blocks).map(b=>b.type==='image'?`[Imagen] ${b.text || ''}`:b.text).join('\n')})),
   ]
 }
 export async function appendEditorialPDF(pdf,document,brandName,month) {
   if(!document)return
-  const groups=[...Object.values(document.groups).filter(g=>g.blocks.length),...(document.recommendations.length?[{label:'Aprendizajes y recomendaciones',blocks:document.recommendations}]:[])]
+  const groups=[...Object.values(document.groups).filter(g=>g.blocks.length),...recommendationExportSections(document.recommendations)]
   if(!groups.length)return
   const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=15
   let y=28

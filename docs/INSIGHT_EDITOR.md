@@ -17,3 +17,9 @@ Cada punto puede contener varios hallazgos. Cada hallazgo tiene un título propi
 **Agregar imagen a este hallazgo** coloca la imagen en esa tarjeta, junto a su descripción. Se pueden agregar varias imágenes y textos. En escritorio, las imágenes aparecen a la izquierda y el texto a la derecha; en pantallas pequeñas se apilan. Sin imágenes, el texto ocupa todo el ancho. Aprendizajes y recomendaciones utiliza el mismo editor y diseño.
 
 Las tarjetas se pueden ordenar y eliminar por separado. Los bloques anteriores se muestran en una tarjeta conservando su contenido y formato; adquieren la asociación de tarjeta al editarlos. Los títulos se incluyen en PDF y Excel. La información se guarda como bloques planos con metadatos `findingId` y `findingTitle`, compatibles con el Apps Script existente; no requiere volver a configurarlo.
+
+## Aprendizajes y recomendaciones
+
+La sección muestra dos columnas: **Aprendizajes** a la izquierda y **Recomendaciones** a la derecha. Cada columna permite agregar, editar, ordenar y eliminar sus propias tarjetas y guardarlas sin sobrescribir la otra columna. En pantallas pequeñas se apilan.
+
+La categoría se conserva en `findingCategory` (`learning` o `recommendation`) dentro de los bloques existentes. No requiere modificar ni volver a implementar Apps Script. Los comentarios anteriores sin categoría se conservan en Aprendizajes para evitar perderlos o atribuirles automáticamente una intención. PDF y Excel separan ambas categorías.

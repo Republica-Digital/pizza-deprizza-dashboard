@@ -5,6 +5,7 @@ import {Lightbulb} from 'lucide-react'
 import {api,useAuth} from './Auth'
 import {BlockEditor,RichBlocks,newBlock} from './RichBlocks'
 import {ElementPicker,AnchoredPins} from './ElementInsights'
+import {RecommendationColumns} from './RecommendationColumns'
 import {describeInsightTarget,insightElementLabel} from '../../utils/insightTargets.js'
 const Context=createContext(null)
 const slug=s=>String(s||'seccion').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,110)
@@ -86,10 +87,8 @@ function CustomPin({id,label}) {
   return <><button className="custom-pin" onClick={()=>setOpen(true)}><Lightbulb size={18}/>{label}</button>{open&&<NoteDialog id={id} label={label} onClose={()=>setOpen(false)}/>}</>
 }
 export function Recommendations() {
-  const ctx=useContext(Context),[editing,setEditing]=useState(false),[blocks,setBlocks]=useState([]),[error,setError]=useState(''),[uploadBusy,setUploadBusy]=useState(false)
+  const ctx=useContext(Context)
   if(!ctx?.month)return <p>Selecciona un mes para consultar los aprendizajes y recomendaciones.</p>
   if(!ctx.doc)return <p>{ctx.error?'No se pudieron cargar los comentarios.':'Cargando aprendizajes y recomendaciones…'}</p>
-  const start=()=>{setBlocks(structuredClone(ctx.doc.recommendations));setEditing(true)}
-  const save=async()=>{try{await ctx.save({recommendations:blocks});setEditing(false);setError('')}catch(e){setError(e.message)}}
-  return <section className="recommendations glass-card rounded-2xl p-6"><h1 className="text-2xl font-bold mb-4">Aprendizajes y recomendaciones</h1>{ctx.canEdit&&!editing&&<button onClick={start}>Editar comentarios</button>}{editing&&ctx.canEdit?<><BlockEditor addLabel="Agregar aprendizaje o recomendación" blocks={blocks} month={ctx.month} onBusyChange={setUploadBusy} onChange={setBlocks}/>{error&&<p role="alert">{error}</p>}<footer><button disabled={ctx.saving||uploadBusy} onClick={save}>{ctx.saving?'Guardando…':'Guardar comentarios'}</button><button disabled={ctx.saving||uploadBusy} onClick={()=>{if(confirm('¿Descartar los cambios sin guardar?'))setEditing(false)}}>Cancelar</button></footer></>:ctx.doc.recommendations.length?<RichBlocks blocks={ctx.doc.recommendations}/>:<p className="text-white/60 mt-4">Todavía no hay comentarios guardados para este periodo.</p>}</section>
+  return <RecommendationColumns document={ctx.doc} canEdit={ctx.canEdit} month={ctx.month} saving={ctx.saving} save={ctx.save}/>
 }

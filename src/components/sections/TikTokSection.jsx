@@ -7,7 +7,7 @@ import { TopPostsSection } from '../ui/PostCard'
 import { safeNumber, prevMonth, pctChange } from '../../utils/format'
 import { PaidMediaSection } from './SocialSection'
 import { PlatformSubnav } from '../ui/PlatformSubnav'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 const ACCENT = '#a855f7'
 
@@ -17,7 +17,7 @@ export function TikTokSection({
 }) {
   const activeMonth = data?.mes || null
   const navigate = useNavigate()
-  const { marcaId } = useParams()
+  const marcaId = 'pizza-deprizza'
 
   if (loading) {
     return (

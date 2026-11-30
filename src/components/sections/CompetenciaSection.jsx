@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { BarChart3, Facebook, FileText, Heart, Instagram, LineChart, TrendingUp, Trophy, Users, Music2 } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { SectionHeader, EmptyState } from '../ui/SectionHeader'
 import { DataTable } from '../ui/DataTable'
 import { KPICard } from '../ui/KPICard'
@@ -120,7 +120,7 @@ export function CompetenciaSection({
   loading,
 }) {
   const navigate = useNavigate()
-  const { marcaId } = useParams()
+  const marcaId = 'pizza-deprizza'
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
   const [selectedMetric, setSelectedMetric] = useState('seguidores')
 

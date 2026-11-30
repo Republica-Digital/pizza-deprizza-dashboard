@@ -26,12 +26,12 @@ function FindingText({ blocks }) {
   return <div className="finding-text">{content}</div>
 }
 
-export function RichBlocks({ blocks = [] }) {
+export function RichBlocks({ blocks = [], itemLabel = 'hallazgo' }) {
   return <div className="rich-blocks finding-cards">{findingCards(blocks).map((card, index) => {
     const images = card.blocks.filter(block => block.type === 'image')
     const text = card.blocks.filter(block => block.type !== 'image')
     return <article className="finding-card" key={card.id}>
-      <header className="finding-card-heading"><span className="finding-number">{index + 1}</span><h3>{card.title || `Hallazgo ${index + 1}`}</h3></header>
+      <header className="finding-card-heading"><span className="finding-number">{index + 1}</span><h3>{card.title || `${itemLabel.charAt(0).toUpperCase()+itemLabel.slice(1)} ${index + 1}`}</h3></header>
       <div className={`finding-card-body ${images.length ? 'with-images' : ''}`}>
         {images.length > 0 && <div className="finding-images">{images.map(image => <figure key={image.id}><img src={image.src} alt={image.text || card.title || 'Imagen del hallazgo'} loading="lazy" />{image.text && <figcaption>{image.text}</figcaption>}</figure>)}</div>}
         <FindingText blocks={text} />
@@ -58,11 +58,11 @@ function ContentEditor({ block, index, onChange, onRemove, disabled, onlyBlock }
   </section>
 }
 
-export function BlockEditor({ blocks, onChange, month, onBusyChange, addLabel = 'Agregar hallazgo' }) {
+export function BlockEditor({ blocks, onChange, month, onBusyChange, addLabel = 'Agregar hallazgo', itemLabel = 'hallazgo', maxBlocks = 50 }) {
   const file = useRef(null), uploadCard = useRef(null)
   const [error, setError] = useState(''), [uploading, setUploading] = useState(false)
   const cards = findingCards(blocks)
-  const latest = useRef({ cards, onChange }); latest.current = { cards, onChange }
+  const latest = useRef({ cards, onChange, maxBlocks }); latest.current = { cards, onChange, maxBlocks }
   const publish = next => onChange(findingBlocks(next))
   const updateCard = (id, change) => publish(cards.map(card => card.id === id ? { ...card, ...change } : card))
   const updateBlock = (card, id, change) => updateCard(card.id, { blocks: card.blocks.map(block => block.id === id ? { ...block, ...change } : block) })
@@ -80,32 +80,32 @@ export function BlockEditor({ blocks, onChange, month, onBusyChange, addLabel = 
       const src = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('No se pudo leer la imagen')); reader.readAsDataURL(image) })
       const uploaded = await api(`action=image&month=${month}`, { method: 'POST', body: JSON.stringify({ src }) })
       const current = latest.current
-      if (findingBlocks(current.cards).length >= 50) throw new Error('Se alcanzó el límite de contenido. Elimina un texto o imagen antes de agregar otro.')
+      if (findingBlocks(current.cards).length >= current.maxBlocks) throw new Error('Se alcanzó el límite de contenido. Elimina un texto o imagen antes de agregar otro.')
       if (!current.cards.some(card => card.id === cardId)) throw new Error('El hallazgo ya no está disponible.')
       current.onChange(findingBlocks(current.cards.map(card => card.id === cardId ? { ...card, blocks: [...card.blocks, { ...newBlock('image'), src: uploaded.src }] } : card)))
     } catch (cause) { setError(cause.message) } finally { setUploading(false); onBusyChange?.(false) }
   }
   return <div className="block-editor finding-editor">
-    <p className="editor-help">Cada hallazgo tiene su propio título y recuadro. Combina párrafos, viñetas o numeración; si agregas una imagen, aparecerá al lado del texto.</p>
+    <p className="editor-help">Cada {itemLabel} tiene su propio título y recuadro. Combina párrafos, viñetas o numeración; si agregas una imagen, aparecerá al lado del texto.</p>
     {cards.map((card, index) => {
       const images = card.blocks.filter(block => block.type === 'image'), text = card.blocks.filter(block => block.type !== 'image')
-      return <section className="finding-card finding-edit-card" key={card.id} aria-label={`Hallazgo ${index + 1}`}>
-        <div className="finding-edit-heading"><span className="finding-number">{index + 1}</span><span>Hallazgo {index + 1}</span><div className="finding-card-actions">
+      return <section className="finding-card finding-edit-card" key={card.id} aria-label={`${itemLabel} ${index + 1}`}>
+        <div className="finding-edit-heading"><span className="finding-number">{index + 1}</span><span className="finding-item-label">{itemLabel} {index + 1}</span><div className="finding-card-actions">
           <button type="button" aria-label={`Subir hallazgo ${index + 1}`} disabled={uploading || !index} onClick={() => moveCard(index, -1)}>Subir</button>
           <button type="button" aria-label={`Bajar hallazgo ${index + 1}`} disabled={uploading || index === cards.length - 1} onClick={() => moveCard(index, 1)}>Bajar</button>
-          <button type="button" disabled={uploading} onClick={() => publish(cards.filter(item => item.id !== card.id))}>Eliminar hallazgo</button>
+          <button type="button" disabled={uploading} onClick={() => publish(cards.filter(item => item.id !== card.id))}>Eliminar {itemLabel}</button>
         </div></div>
-        <label className="finding-title-field" htmlFor={`finding-title-${card.id}`}>Título del hallazgo<input id={`finding-title-${card.id}`} maxLength={150} value={card.title} placeholder="Escribe un título para este hallazgo" onChange={event => updateCard(card.id, { title: event.target.value })} /></label>
+        <label className="finding-title-field" htmlFor={`finding-title-${card.id}`}>Título · {itemLabel}<input id={`finding-title-${card.id}`} maxLength={150} value={card.title} placeholder="Escribe un título" onChange={event => updateCard(card.id, { title: event.target.value })} /></label>
         <div className={`finding-card-body ${images.length ? 'with-images' : ''}`}>
           {images.length > 0 && <div className="finding-images">{images.map(image => <figure key={image.id} className="finding-image-editor"><img src={image.src} alt={image.text || 'Vista previa del hallazgo'} /><label htmlFor={image.id}>Pie de imagen (opcional)</label><textarea id={image.id} rows={2} value={image.text} onChange={event => updateBlock(card, image.id, { text: event.target.value })} /><button type="button" disabled={uploading} onClick={() => removeBlock(card, image.id)}>Eliminar imagen</button></figure>)}</div>}
           <div className="finding-text">{text.map((block, contentIndex) => <ContentEditor key={block.id} block={block} index={contentIndex} disabled={uploading} onlyBlock={card.blocks.length === 1} onChange={change => updateBlock(card, block.id, change)} onRemove={() => removeBlock(card, block.id)} />)}</div>
         </div>
-        <div className="editor-actions finding-add-content"><button type="button" disabled={uploading || blocks.length >= 50} onClick={() => updateCard(card.id, { blocks: [...card.blocks, newBlock()] })}>Agregar texto</button><button type="button" disabled={uploading || blocks.length >= 50} onClick={() => { uploadCard.current = card.id; file.current.click() }}>Agregar imagen a este hallazgo</button></div>
+        <div className="editor-actions finding-add-content"><button type="button" disabled={uploading || blocks.length >= maxBlocks} onClick={() => updateCard(card.id, { blocks: [...card.blocks, newBlock()] })}>Agregar texto</button><button type="button" disabled={uploading || blocks.length >= maxBlocks} onClick={() => { uploadCard.current = card.id; file.current.click() }}>Agregar imagen</button></div>
       </section>
     })}
-    <div className="editor-actions"><button type="button" disabled={uploading || blocks.length >= 50} onClick={() => publish([...cards, { id: crypto.randomUUID(), title: '', blocks: [newBlock()] }])}>{addLabel}</button>{uploading && <span role="status">Subiendo imagen…</span>}</div>
+    <div className="editor-actions"><button type="button" disabled={uploading || blocks.length >= maxBlocks} onClick={() => publish([...cards, { id: crypto.randomUUID(), title: '', blocks: [newBlock()] }])}>{addLabel}</button>{uploading && <span role="status">Subiendo imagen…</span>}</div>
     <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={upload} />
     {error && <p role="alert">{error}</p>}
-    <details><summary>Vista previa</summary><RichBlocks blocks={blocks} /></details>
+    <details><summary>Vista previa</summary><RichBlocks blocks={blocks} itemLabel={itemLabel} /></details>
   </div>
 }
