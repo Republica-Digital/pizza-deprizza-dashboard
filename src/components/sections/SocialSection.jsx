@@ -14,6 +14,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { buildCampaignPerformance, getCampaignPlatform, tipoCampanaToBucket, bucketToLabel } from '../../utils/campaigns'
 
 const PLATFORM_CONFIG = {
+  meta: { icon: Megaphone, accent: '#f48416', label: 'Campañas híbridas', paidOnly: true },
   facebook:  { icon: Facebook,  accent: '#3b82f6', label: 'Facebook' },
     instagram: { icon: Instagram, accent: '#f97316', label: 'Instagram' },
 }
@@ -277,9 +278,6 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
     }
   }, [groups, bucket])
 
-  if (platProy.length === 0 && inversionTotal === 0) return null
-
-
   const projectionSummary = useMemo(
     () => buildPlatformProjectionSummary(proyecciones, platform, month),
     [proyecciones, platform, month]
@@ -363,6 +361,11 @@ export function PaidMediaSection({ platform, month, campanas, allCampanas = [], 
     objectiveCards.length > 0 ? `${objectiveCards.length} objetivo${objectiveCards.length !== 1 ? 's' : ''}` : '',
     groups.length > 1 ? `${groups.length} grupos` : '',
   ].filter(Boolean).join(' · ')
+
+  if (platProy.length === 0 && inversionTotal === 0) {
+    return platform === 'meta' ? <EmptyState icon={Megaphone} title="Sin campañas híbridas para este periodo"
+      message="Registra las campañas y sus proyecciones con Medio = Meta en el Sheet." /> : null
+  }
 
   return (
     <div className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${accent}33` }}>
@@ -649,11 +652,11 @@ export function SocialSection({
 // Wrappers de ruta: pestañas "Paid Media" y "Top Post" (Facebook / Instagram)
 // ═══════════════════════════════════════════════════════════════════════════════
 export function SocialPaidMediaSection({
-  platform, data, campanas = [], allCampanas = [], proyecciones = [],
+  platform, data, month, campanas = [], allCampanas = [], proyecciones = [],
   observaciones, loading, hallazgos = [],
 }) {
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
-  const activeMonth = data?.mes || null
+  const activeMonth = month || data?.mes || null
 
   if (loading) {
     return (
@@ -669,7 +672,7 @@ export function SocialPaidMediaSection({
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <SectionHeader icon={cfg.icon} title={cfg.label} subtitle="Paid Media" accentColor={cfg.accent} />
-        <PlatformSubnav platform={platform} accent={cfg.accent} />
+        {!cfg.paidOnly && <PlatformSubnav platform={platform} accent={cfg.accent} />}
       </div>
 
       <PaidMediaSection

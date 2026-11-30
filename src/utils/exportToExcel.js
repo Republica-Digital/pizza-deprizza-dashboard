@@ -156,7 +156,7 @@ function downloadWorkbook(buffer, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
-const INVESTMENT_PLATFORMS = ['facebook', 'instagram', 'tiktok']
+const INVESTMENT_PLATFORMS = ['meta', 'facebook', 'instagram', 'tiktok']
 
 function investmentPlatformKey(value) {
   const key = normK(value).replace(/\s+/g, ' ')
@@ -170,6 +170,7 @@ function investmentPlatformKey(value) {
 
 function investmentPlatformLabel(key) {
   return {
+    meta: 'Meta · Híbridas',
     facebook: 'Facebook',
     instagram: 'Instagram',
     tiktok: 'TikTok',
@@ -459,8 +460,10 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
   // ═══════════════════════════════════════════════════════════════════════════
   // TABS 2-4: FACEBOOK / INSTAGRAM / TIKTOK
   // ═══════════════════════════════════════════════════════════════════════════
-  for (const plat of ['facebook', 'instagram', 'tiktok']) {
-    const label = plat.charAt(0).toUpperCase() + plat.slice(1)
+  for (const plat of ['facebook', 'instagram', 'meta', 'tiktok']) {
+    if (plat === 'meta' && !(filteredData.campanas || []).some(c => getCampaignPlatform(c) === plat)
+      && !(filteredData.proyecciones || []).some(p => p.plataforma === plat)) continue
+    const label = plat === 'meta' ? 'Meta - Campañas híbridas' : plat.charAt(0).toUpperCase() + plat.slice(1)
     const ws    = wb.addWorksheet(label, { properties: { tabColor: { argb: accent } } })
     const alcF  = plat === 'tiktok' ? 'views' : 'alcance'
     const act   = filteredData[plat] || {}
@@ -472,39 +475,42 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
     addBlank(ws)
 
     // ─ KPIs principales ─────────────────────────────────────────────────────
-    r = ws.addRow(['MÉTRICAS PRINCIPALES'])
-    applySubtitle(ws, r, 7, accent)
-    r = ws.addRow(['Métrica', 'Mes Actual', 'Mes Anterior', 'Δ Absoluto', 'Δ Porcentual', '', ''])
-    applyHeader(r, 5, DARK_BG)
+    if (plat !== 'meta') {
+      r = ws.addRow(['MÉTRICAS PRINCIPALES'])
+      applySubtitle(ws, r, 7, accent)
+      r = ws.addRow(['Métrica', 'Mes Actual', 'Mes Anterior', 'Δ Absoluto', 'Δ Porcentual', '', ''])
+      applyHeader(r, 5, DARK_BG)
 
-    const metrics = [
-      { name: 'Seguidores',              val: v(act.seguidores),          antVal: v(ant.seguidores),          fmt: '#,##0' },
-      { name: 'Nuevos Seguidores',       val: v(act.nuevos_seguidores),   antVal: v(ant.nuevos_seguidores),   fmt: '#,##0' },
-      { name: plat === 'tiktok' ? 'Views' : 'Alcance',
-                                         val: v(act[alcF]),               antVal: v(ant[alcF]),               fmt: '#,##0' },
-      { name: 'Interacciones',           val: v(act.interacciones),       antVal: v(ant.interacciones),       fmt: '#,##0' },
-      { name: 'Impresiones',             val: v(act.impresiones),         antVal: v(ant.impresiones),         fmt: '#,##0' },
-      { name: 'Publicaciones',           val: v(act.publicaciones),       antVal: v(ant.publicaciones),       fmt: '#,##0' },
-      { name: 'Engagement Rate',         val: v(act.engagement_rate), antVal: null,                       fmt: '0.00%' },
-      { name: 'Inversión',               val: v(act.inversion),           antVal: v(ant.inversion),           fmt: '$#,##0.00' },
-    ]
-    if (plat === 'tiktok') {
-      metrics.splice(3, 0, { name: 'Reproducciones completas', val: v(act.reproducciones_completas), antVal: v(ant.reproducciones_completas), fmt: '#,##0' })
-    }
-    metrics.forEach(({ name, val, antVal, fmt }, i) => {
-      const row = ws.addRow([name, val, antVal !== null ? antVal : '—', '', ''])
-      applyBody(row, 5, i % 2 === 1)
-      row.getCell(2).numFmt = fmt
-      if (antVal !== null) {
-        row.getCell(3).numFmt = fmt
-        row.getCell(4).value   = val - antVal
-        row.getCell(4).numFmt  = fmt
-        deltaCell(row.getCell(5), pctDelta(val, antVal))
+      const metrics = [
+        { name: 'Seguidores',              val: v(act.seguidores),          antVal: v(ant.seguidores),          fmt: '#,##0' },
+        { name: 'Nuevos Seguidores',       val: v(act.nuevos_seguidores),   antVal: v(ant.nuevos_seguidores),   fmt: '#,##0' },
+        { name: plat === 'tiktok' ? 'Views' : 'Alcance',
+                                           val: v(act[alcF]),               antVal: v(ant[alcF]),               fmt: '#,##0' },
+        { name: 'Interacciones',           val: v(act.interacciones),       antVal: v(ant.interacciones),       fmt: '#,##0' },
+        { name: 'Impresiones',             val: v(act.impresiones),         antVal: v(ant.impresiones),         fmt: '#,##0' },
+        { name: 'Publicaciones',           val: v(act.publicaciones),       antVal: v(ant.publicaciones),       fmt: '#,##0' },
+        { name: 'Engagement Rate',         val: v(act.engagement_rate), antVal: null,                       fmt: '0.00%' },
+        { name: 'Inversión',               val: v(act.inversion),           antVal: v(ant.inversion),           fmt: '$#,##0.00' },
+      ]
+      if (plat === 'tiktok') {
+        metrics.splice(3, 0, { name: 'Reproducciones completas', val: v(act.reproducciones_completas), antVal: v(ant.reproducciones_completas), fmt: '#,##0' })
       }
-      row.getCell(1).alignment = { vertical: 'middle', indent: 1 }
-    })
+      metrics.forEach(({ name, val, antVal, fmt }, i) => {
+        const row = ws.addRow([name, val, antVal !== null ? antVal : '—', '', ''])
+        applyBody(row, 5, i % 2 === 1)
+        row.getCell(2).numFmt = fmt
+        if (antVal !== null) {
+          row.getCell(3).numFmt = fmt
+          row.getCell(4).value   = val - antVal
+          row.getCell(4).numFmt  = fmt
+          deltaCell(row.getCell(5), pctDelta(val, antVal))
+        }
+        row.getCell(1).alignment = { vertical: 'middle', indent: 1 }
+      })
 
-    // ─ PAID MEDIA — lógica portada 1:1 desde SocialSection.jsx ──────────────
+      // ─ PAID MEDIA — lógica portada 1:1 desde SocialSection.jsx ──────────────
+    }
+
     // Funciones idénticas al dashboard: campanaInversion, buildObjectiveInversionMap,
     // buildPlatformObjectiveInversionMap, buildPlatformCPRMeta, getGroupCPRMeta, getGroups
     // Fuente: pestaña Campañas (inversión) + pestaña Proyecciones (resultados/metas)
@@ -845,7 +851,7 @@ export async function exportDashboardData({ brandConfig, filteredData, allData, 
       }
     }
     // ─ Histórico mensual ─────────────────────────────────────────────────────
-    if (histMonths.length > 1) {
+    if (plat !== 'meta' && histMonths.length > 1) {
       addBlank(ws)
       r = ws.addRow(['EVOLUCIÓN HISTÓRICA (últimos 6 meses)'])
       applySubtitle(ws, r, 7, accent)

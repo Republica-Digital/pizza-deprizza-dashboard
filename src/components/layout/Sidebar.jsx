@@ -11,6 +11,7 @@ const ALL_NAV_ITEMS = [
   { to: 'overview',     label: 'Resumen',      icon: LayoutDashboard, feature: null },
   { to: 'facebook',     label: 'Facebook',     icon: Facebook,        feature: null },
   { to: 'instagram',    label: 'Instagram',    icon: Instagram,       feature: null },
+  { to: 'meta',         label: 'Meta',         icon: Megaphone,       feature: null },
   { to: 'tiktok',       label: 'TikTok',       icon: Music2,          feature: null },
   { to: 'sentiment',    label: 'Sentiment',    icon: MessageSquare,   feature: 'sentiment' },
   { to: 'hallazgos',    label: 'Aprendizajes y recomendaciones',    icon: Sparkles,        feature: null },

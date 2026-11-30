@@ -334,6 +334,7 @@ export async function exportDashboardPDF({ editorialDocument,
   // PLATAFORMAS
   // ══════════════════════════════════════════════════════════════════════════
   const platConfigs = [
+    { key: 'meta', label: 'Campañas híbridas', paidOnly: true },
     { key: 'facebook',  label: 'Facebook',  reach: 'alcance' },
     { key: 'instagram', label: 'Instagram', reach: 'alcance' },
     { key: 'tiktok',    label: 'TikTok',    reach: 'views'   },
@@ -341,6 +342,8 @@ export async function exportDashboardPDF({ editorialDocument,
 
   for (let pi = 0; pi < platConfigs.length; pi++) {
     const pc  = platConfigs[pi]
+    if (pc.paidOnly && !(filteredData.campanas || []).some(c => getCampaignPlatform(c) === pc.key)
+      && !(filteredData.proyecciones || []).some(p => p.plataforma === pc.key)) continue
     onProgress?.(pi + 2, 10, pc.label)
     ;({ y } = newSection(pc.label))
 
@@ -349,85 +352,88 @@ export async function exportDashboardPDF({ editorialDocument,
     const alcF = pc.reach
 
     // KPI cards — 5 across
-    const pkW = (W - M * 2 - 12) / 5
-    const pkH = 24
-    const platKPIs = [
-      { label: 'Seguidores',    value: fN(act.seguidores),    sub: vari(v(act.seguidores),    v(ant.seguidores))    },
-      { label: 'Nuevos Seg.',   value: fN(act.nuevos_seguidores), sub: vari(v(act.nuevos_seguidores), v(ant.nuevos_seguidores)) },
-      { label: pc.key === 'tiktok' ? 'Views' : 'Alcance',
-                                value: fN(act[alcF]),          sub: vari(v(act[alcF]),         v(ant[alcF]))         },
-      { label: 'Interacciones', value: fN(act.interacciones), sub: vari(v(act.interacciones), v(ant.interacciones)) },
-      { label: 'Inversión',     value: fC(act.inversion),     sub: vari(v(act.inversion),     v(ant.inversion))     },
-    ]
-    platKPIs.forEach((k, i) => {
-      drawKPICard(pdf, M + i * (pkW + 3), y, pkW, pkH, k.label, k.value, k.sub, palette)
-    })
-    y += pkH + 6
-
-    // Mini bar chart — histórico seguidores
-    const histRows = Array.isArray(allData?.[pc.key]) ? allData[pc.key] : []
-    const histM    = [...new Set(histRows.map(r => r.mes).filter(Boolean))].sort().filter(m => m <= selectedMonth).slice(-6)
-    if (histM.length > 1) {
-      const chartW = 120; const chartH = 36
-      y = subHead(pdf, y, 'Evolución de seguidores', palette, M)
-      drawMiniBarChart(pdf, M, y, chartW, chartH,
-        histM.map(m => ({ label: formatMonthShort(m).slice(0, 3), value: v(getH(pc.key, m).seguidores) })),
-        palette,
-      )
-      // small table next to chart
-      const tblX = M + chartW + 8
-      const tblData = histM.map(m => {
-        const d = getH(pc.key, m)
-        return [formatMonthShort(m), fN(d.seguidores), fN(d[alcF]), fN(d.interacciones), fC(d.inversion)]
+    if (!pc.paidOnly) {
+      const pkW = (W - M * 2 - 12) / 5
+      const pkH = 24
+      const platKPIs = [
+        { label: 'Seguidores',    value: fN(act.seguidores),    sub: vari(v(act.seguidores),    v(ant.seguidores))    },
+        { label: 'Nuevos Seg.',   value: fN(act.nuevos_seguidores), sub: vari(v(act.nuevos_seguidores), v(ant.nuevos_seguidores)) },
+        { label: pc.key === 'tiktok' ? 'Views' : 'Alcance',
+                                  value: fN(act[alcF]),          sub: vari(v(act[alcF]),         v(ant[alcF]))         },
+        { label: 'Interacciones', value: fN(act.interacciones), sub: vari(v(act.interacciones), v(ant.interacciones)) },
+        { label: 'Inversión',     value: fC(act.inversion),     sub: vari(v(act.inversion),     v(ant.inversion))     },
+      ]
+      platKPIs.forEach((k, i) => {
+        drawKPICard(pdf, M + i * (pkW + 3), y, pkW, pkH, k.label, k.value, k.sub, palette)
       })
-      pdf.autoTable({
-        startY: y, head: [['Mes', 'Seguidores', pc.key === 'tiktok' ? 'Views' : 'Alcance', 'Interacciones', 'Inversión']],
-        body: tblData, margin: { left: tblX, right: 14 },
-        styles: { fontSize: 6.8, cellPadding: { top: 1.8, bottom: 1.8, left: 2.5, right: 2.5 }, lineColor: [228, 228, 235], lineWidth: 0.2, textColor: [30, 30, 45] },
-        headStyles: { fillColor: palette.dark, textColor: 255, fontStyle: 'bold', fontSize: 6.8, halign: 'center' },
-        alternateRowStyles: { fillColor: [249, 249, 253] },
-        didParseCell: (d) => { if (d.section === 'body' && d.column.index > 0) d.cell.styles.halign = 'center' },
-        didDrawRow: (d) => {
-          // highlight selected month
-          if (d.section === 'body' && histM[d.row.index] === selectedMonth) {
-            pdf.setFillColor(...palette.light)
-            pdf.rect(d.row.cells[0]?.x ?? tblX, d.row.cells[0]?.y ?? y, d.row.cells[0]?.width * 5 ?? 80, d.row.height, 'F')
+      y += pkH + 6
+
+      // Mini bar chart — histórico seguidores
+      const histRows = Array.isArray(allData?.[pc.key]) ? allData[pc.key] : []
+      const histM    = [...new Set(histRows.map(r => r.mes).filter(Boolean))].sort().filter(m => m <= selectedMonth).slice(-6)
+      if (histM.length > 1) {
+        const chartW = 120; const chartH = 36
+        y = subHead(pdf, y, 'Evolución de seguidores', palette, M)
+        drawMiniBarChart(pdf, M, y, chartW, chartH,
+          histM.map(m => ({ label: formatMonthShort(m).slice(0, 3), value: v(getH(pc.key, m).seguidores) })),
+          palette,
+        )
+        // small table next to chart
+        const tblX = M + chartW + 8
+        const tblData = histM.map(m => {
+          const d = getH(pc.key, m)
+          return [formatMonthShort(m), fN(d.seguidores), fN(d[alcF]), fN(d.interacciones), fC(d.inversion)]
+        })
+        pdf.autoTable({
+          startY: y, head: [['Mes', 'Seguidores', pc.key === 'tiktok' ? 'Views' : 'Alcance', 'Interacciones', 'Inversión']],
+          body: tblData, margin: { left: tblX, right: 14 },
+          styles: { fontSize: 6.8, cellPadding: { top: 1.8, bottom: 1.8, left: 2.5, right: 2.5 }, lineColor: [228, 228, 235], lineWidth: 0.2, textColor: [30, 30, 45] },
+          headStyles: { fillColor: palette.dark, textColor: 255, fontStyle: 'bold', fontSize: 6.8, halign: 'center' },
+          alternateRowStyles: { fillColor: [249, 249, 253] },
+          didParseCell: (d) => { if (d.section === 'body' && d.column.index > 0) d.cell.styles.halign = 'center' },
+          didDrawRow: (d) => {
+            // highlight selected month
+            if (d.section === 'body' && histM[d.row.index] === selectedMonth) {
+              pdf.setFillColor(...palette.light)
+              pdf.rect(d.row.cells[0]?.x ?? tblX, d.row.cells[0]?.y ?? y, d.row.cells[0]?.width * 5 ?? 80, d.row.height, 'F')
+            }
+          },
+        })
+        y = Math.max(y + chartH, pdf.lastAutoTable.finalY) + 5
+      }
+
+      // Métricas detalle
+      y = checkPB(pdf, y, 55, () => { np(); y = sectionHeader(pdf, pc.label + ' (cont.)', palette, W, M) })
+      y = subHead(pdf, y, 'Métricas del periodo', palette, M)
+      const kpiRows = [
+        ['Seguidores',        fN(act.seguidores),         fN(ant.seguidores),        vari(v(act.seguidores),         v(ant.seguidores))],
+        ['Nuevos Seguidores', fN(act.nuevos_seguidores),  fN(ant.nuevos_seguidores), vari(v(act.nuevos_seguidores),  v(ant.nuevos_seguidores))],
+        [pc.key === 'tiktok' ? 'Views' : 'Alcance', fN(act[alcF]), fN(ant[alcF]), vari(v(act[alcF]), v(ant[alcF]))],
+        ['Interacciones',     fN(act.interacciones),      fN(ant.interacciones),     vari(v(act.interacciones),      v(ant.interacciones))],
+        ['Impresiones',       fN(act.impresiones),        fN(ant.impresiones),       vari(v(act.impresiones),        v(ant.impresiones))],
+        ['Publicaciones',     fN(act.publicaciones),      fN(ant.publicaciones),     vari(v(act.publicaciones),      v(ant.publicaciones))],
+        ['Engagement Rate',   fP(v(act.engagement_rate) * 100),    fP(v(ant.engagement_rate) * 100),   ''],
+        ['Inversión',         fC(act.inversion),          fC(ant.inversion),         vari(v(act.inversion),          v(ant.inversion))],
+      ]
+      if (pc.key === 'tiktok') kpiRows.splice(3, 0, ['Reproducciones completas', fN(act.reproducciones_completas), fN(ant.reproducciones_completas), vari(v(act.reproducciones_completas), v(ant.reproducciones_completas))])
+
+      y = tbl(pdf, y, ['Métrica', 'Valor Actual', 'Mes Anterior', 'Variación'], kpiRows, {
+        headColor: palette.main,
+        columnStyles: { 0: { cellWidth: 45 } },
+        didParseCell: (d) => {
+          if (d.section === 'body' && d.column.index === 3) {
+            const s = String(d.cell.raw || '')
+            d.cell.styles.fontStyle = 'bold'
+            if (s.startsWith('+'))      d.cell.styles.textColor = [22, 163, 74]
+            else if (s.startsWith('-')) d.cell.styles.textColor = [220, 38, 38]
           }
+          if (d.section === 'body' && d.column.index > 0) d.cell.styles.halign = 'center'
         },
       })
-      y = Math.max(y + chartH, pdf.lastAutoTable.finalY) + 5
+
+      // Campañas por bucket con barra de progreso
     }
 
-    // Métricas detalle
-    y = checkPB(pdf, y, 55, () => { np(); y = sectionHeader(pdf, pc.label + ' (cont.)', palette, W, M) })
-    y = subHead(pdf, y, 'Métricas del periodo', palette, M)
-    const kpiRows = [
-      ['Seguidores',        fN(act.seguidores),         fN(ant.seguidores),        vari(v(act.seguidores),         v(ant.seguidores))],
-      ['Nuevos Seguidores', fN(act.nuevos_seguidores),  fN(ant.nuevos_seguidores), vari(v(act.nuevos_seguidores),  v(ant.nuevos_seguidores))],
-      [pc.key === 'tiktok' ? 'Views' : 'Alcance', fN(act[alcF]), fN(ant[alcF]), vari(v(act[alcF]), v(ant[alcF]))],
-      ['Interacciones',     fN(act.interacciones),      fN(ant.interacciones),     vari(v(act.interacciones),      v(ant.interacciones))],
-      ['Impresiones',       fN(act.impresiones),        fN(ant.impresiones),       vari(v(act.impresiones),        v(ant.impresiones))],
-      ['Publicaciones',     fN(act.publicaciones),      fN(ant.publicaciones),     vari(v(act.publicaciones),      v(ant.publicaciones))],
-      ['Engagement Rate',   fP(v(act.engagement_rate) * 100),    fP(v(ant.engagement_rate) * 100),   ''],
-      ['Inversión',         fC(act.inversion),          fC(ant.inversion),         vari(v(act.inversion),          v(ant.inversion))],
-    ]
-    if (pc.key === 'tiktok') kpiRows.splice(3, 0, ['Reproducciones completas', fN(act.reproducciones_completas), fN(ant.reproducciones_completas), vari(v(act.reproducciones_completas), v(ant.reproducciones_completas))])
-
-    y = tbl(pdf, y, ['Métrica', 'Valor Actual', 'Mes Anterior', 'Variación'], kpiRows, {
-      headColor: palette.main,
-      columnStyles: { 0: { cellWidth: 45 } },
-      didParseCell: (d) => {
-        if (d.section === 'body' && d.column.index === 3) {
-          const s = String(d.cell.raw || '')
-          d.cell.styles.fontStyle = 'bold'
-          if (s.startsWith('+'))      d.cell.styles.textColor = [22, 163, 74]
-          else if (s.startsWith('-')) d.cell.styles.textColor = [220, 38, 38]
-        }
-        if (d.section === 'body' && d.column.index > 0) d.cell.styles.halign = 'center'
-      },
-    })
-
-    // Campañas por bucket con barra de progreso
     const normPlat = s => String(s || '').toLowerCase().trim()
     const normKey  = s => String(s || '').toLowerCase().trim()
     const camps    = (filteredData.campanas || []).filter(c => getCampaignPlatform(c) === pc.key)

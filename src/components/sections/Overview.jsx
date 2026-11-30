@@ -67,6 +67,7 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
     campByPlat[p] += safeNumber(c.inversion)
   }
   const investmentData = [
+    { name: 'Meta · Híbridas', value: campByPlat['meta'] || 0, color: '#f48416' },
     { name: 'Facebook',  value: campByPlat['facebook'] || 0, color: '#3b82f6' },
     { name: 'Instagram', value: campByPlat['instagram'] || 0, color: '#f97316' },
     { name: 'TikTok',    value: campByPlat['tiktok'] || 0, color: '#a855f7' },

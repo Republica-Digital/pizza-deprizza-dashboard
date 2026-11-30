@@ -34,7 +34,7 @@ export function monthOf(r) {
   return date(r.fecha)?.slice(0,7) || null
 }
 export function platform(v) {
-  return ({fb:'facebook',facebook:'facebook',ig:'instagram',instagram:'instagram',tt:'tiktok',tiktok:'tiktok'})[key(v)] || String(v || '').toLowerCase()
+  return ({fb:'facebook',facebook:'facebook',ig:'instagram',instagram:'instagram',tt:'tiktok',tiktok:'tiktok',meta:'meta'})[key(v)] || String(v || '').toLowerCase()
 }
 export function normalizePizzaRow(original, sheet) {
   const r = Object.fromEntries(Object.entries(original).map(([k,v]) => [key(k),v]))

@@ -13,6 +13,7 @@ import { campaignMetricKey, enrichCampaignRows } from '../../utils/historicalAna
 const ACCENT = '#22c55e'
 
 const PLATFORM_CONFIG = {
+  meta:      { label: 'Meta · Híbridas', color: '#f48416', bg: '#100f0f' },
   facebook:  { label: 'Facebook Ads',  color: '#3b82f6', bg: '#1877F2' },
   instagram: { label: 'Instagram Ads', color: '#f97316', bg: '#E1306C' },
   tiktok:    { label: 'TikTok Ads',    color: '#a855f7', bg: '#000000' },
@@ -20,7 +21,7 @@ const PLATFORM_CONFIG = {
   total:     { label: 'Total',         color: '#22c55e', bg: '#22c55e' },
 }
 
-const PLATFORM_ORDER = ['facebook', 'instagram', 'tiktok', 'google']
+const PLATFORM_ORDER = ['meta', 'facebook', 'instagram', 'tiktok', 'google']
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers

@@ -290,6 +290,20 @@ export function Dashboard() {
                 />
               } />
 
+              <Route path="meta" element={<Navigate to={`/dashboard/${marcaId}/meta/paid-media`} replace />} />
+              <Route path="meta/paid-media" element={
+                <SocialPaidMediaSection
+                  platform="meta"
+                  month={effectiveMonth}
+                  campanas={filteredData.campanas}
+                  allCampanas={data.campanas || []}
+                  proyecciones={showProyecciones ? (data.proyecciones || []) : []}
+                  observaciones={filteredData.observaciones}
+                  loading={loading}
+                  hallazgos={filteredData.hallazgos}
+                />
+              } />
+
               <Route path="facebook/paid-media" element={
                 <SocialPaidMediaSection
                   platform="facebook"
