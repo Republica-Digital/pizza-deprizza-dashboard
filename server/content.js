@@ -1,4 +1,5 @@
 import {imageReference} from './images.js'
+import {validateInsightTarget} from '../src/utils/insightTargets.js'
 const fail = message => { const e = new Error(message); e.status = 400; throw e }
 const text = (v, max = 20000) => typeof v === 'string' && v.length <= max ? v : fail('Texto no válido o demasiado largo')
 export const emptyDocument = () => ({ version: 0, groups: {}, recommendations: [] })
@@ -21,7 +22,11 @@ export function validateDocument(input, month) {
   if (entries.length > 120) fail('Máximo 120 puntos de hallazgos por periodo')
   const groups = Object.fromEntries(entries.map(([id,g]) => {
     if (!/^[a-zA-Z0-9/_:.-]{1,240}$/.test(id) || id.includes('..') || ['__proto__','constructor','prototype'].includes(id)) fail('Punto no válido')
-    return [id,{label:text(g.label,150),blocks:blocks(g.blocks)}]
+    let target
+    if (g.target !== undefined) {
+      try { target = validateInsightTarget(g.target) } catch { fail('Elemento del hallazgo no válido') }
+    }
+    return [id,{label:text(g.label,150),blocks:blocks(g.blocks),...(target ? {target} : {})}]
   }))
   return {version:input.version,groups,recommendations:blocks(input.recommendations)}
 }

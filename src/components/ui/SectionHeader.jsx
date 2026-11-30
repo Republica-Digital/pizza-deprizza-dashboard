@@ -8,6 +8,7 @@ export function SectionHeader({ icon: Icon, title, subtitle, accentColor = '#fff
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       className="flex items-center justify-between gap-3 flex-wrap"
+      data-insight-anchor={`section-${title}`}
     >
       <div className="flex items-center gap-3">
         {Icon && (

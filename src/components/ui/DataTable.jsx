@@ -31,6 +31,7 @@ export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos d
             {data.map((row, idx) => (
               <motion.tr
                 key={idx}
+                data-insight-anchor={`table-row-${[row.id,row.plaza,row.objetivo,row.metrica,row.competidor,row.nombre_campana,row[columns[0]?.key]].filter(value=>typeof value==='string').join('|').slice(0,160)}`}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: idx * 0.04 }}

@@ -28,6 +28,7 @@ export function ChartCard({ title, subtitle, children, delay = 0, className = ''
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: delay * 0.08 }}
         className={`glass-card rounded-2xl p-5 ${className}`}
+        data-insight-anchor={`chart-${title}`}
       >
         <div className="flex items-start justify-between mb-4 gap-3">
           <div className="min-w-0 flex-1">

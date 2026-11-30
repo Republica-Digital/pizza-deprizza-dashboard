@@ -48,5 +48,19 @@ test('API rejects anonymous reads, client writes, and cross-origin writes; saves
   const viewed=await (await request(notes,{headers:{Cookie:client}})).json()
   assert.equal(viewed.document.recommendations[0].text,'Guardado de prueba')
   assert.equal(viewed.document.version,doc.version+1)
+  const id='instagram:target-test'
+  const target={anchor:'kpi-Alcance',ordinal:0,path:'div:nth-of-type(1) > span:nth-of-type(1)'}
+  const created=await request(notes,{method:'PUT',headers:{Cookie:editor,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...viewed.document,groups:{...viewed.document.groups,[id]:{label:'Prueba de elemento',target,blocks:[{id:'block',type:'paragraph',text:'Hallazgo',color:'#ffffff',size:16}]}}})})
+  assert.equal(created.status,200)
+  const createdDoc=(await created.json()).document
+  assert.deepEqual(createdDoc.groups[id].target,target)
+  const updated=await request(notes,{method:'PUT',headers:{Cookie:editor,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...createdDoc,groups:{...createdDoc.groups,[id]:{...createdDoc.groups[id],label:'Hallazgo editado'}}})})
+  assert.equal(updated.status,200)
+  const updatedDoc=(await updated.json()).document
+  assert.equal(updatedDoc.groups[id].label,'Hallazgo editado')
+  const groups={...updatedDoc.groups};delete groups[id]
+  assert.equal((await request(notes,{method:'PUT',headers:{Cookie:editor,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...updatedDoc,groups})})).status,200)
+  const afterDelete=await (await request(notes,{headers:{Cookie:client}})).json()
+  assert.equal(afterDelete.document.groups[id],undefined)
  } finally {}
 })

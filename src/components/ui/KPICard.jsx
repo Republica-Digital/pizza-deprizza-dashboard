@@ -95,6 +95,7 @@ export function KPICard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: delay * 0.07, ease: [0.16, 1, 0.3, 1] }}
       className="glass-card relative overflow-hidden rounded-2xl p-5 group"
+      data-insight-anchor={`kpi-${title}`}
     >
       <div
         className="absolute -top-16 -right-16 w-40 h-40 rounded-full blur-3xl opacity-30 transition-opacity group-hover:opacity-50"

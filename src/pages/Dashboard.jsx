@@ -165,7 +165,7 @@ export function Dashboard() {
 
   return (
     <InsightsProvider month={filterMode === 'month' ? effectiveMonth : null}>
-    <div className="min-h-screen text-white" style={{ background: theme.bgBase }}>
+    <div data-insight-surface className="min-h-screen text-white" style={{ background: theme.bgBase }}>
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full blur-[120px] opacity-60" style={{ background: theme.ambient1 }} />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full blur-[120px] opacity-40" style={{ background: theme.ambient2 }} />
