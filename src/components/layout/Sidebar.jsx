@@ -1,11 +1,11 @@
-import { NavLink, useNavigate, useParams } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   LayoutDashboard, Facebook, Instagram, Music2, Megaphone,
   MessageSquare, Sparkles, ChevronLeft, ChevronRight, ArrowLeft,
   LineChart,
 } from 'lucide-react'
-import { displayBrandName } from '../../utils/brands'
+import { BrandLogo } from '../ui/BrandLogo'
 
 const ALL_NAV_ITEMS = [
   { to: 'overview',     label: 'Resumen',      icon: LayoutDashboard, feature: null },
@@ -21,7 +21,6 @@ const MONTH_ONLY_ITEMS = new Set(['sentiment', 'hallazgos'])
 
 export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features = {}, showMonthOnly = true }) {
   const marcaId = 'pizza-deprizza'
-  const navigate = useNavigate()
 
   const navItems = ALL_NAV_ITEMS.filter(item => {
     if (item.feature && features[item.feature] === false) return false
@@ -41,23 +40,8 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
       }}
     >
       <div className="flex flex-col h-full p-4">
-        <div className="flex items-center gap-3 mb-6 mt-1 px-1">
-          {brandConfig?.logo_url && (
-            <div className="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center shadow-lg flex-shrink-0 overflow-hidden">
-              <img
-                src={brandConfig.logo_url}
-                alt={brandConfig.nombre}
-                className="w-9 h-9 object-contain"
-                onError={(e) => { e.currentTarget.style.display = 'none' }}
-              />
-            </div>
-          )}
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-widest text-white/45 font-semibold">Marca</p>
-              <p className="text-sm font-bold text-white truncate font-display">{displayBrandName(marcaId, brandConfig?.nombre)}</p>
-            </div>
-          )}
+        <div className={`flex items-center mb-6 mt-1 px-1 ${collapsed ? 'justify-center' : ''}`}>
+          <BrandLogo className={collapsed ? 'sidebar-logo sidebar-logo-collapsed' : 'sidebar-logo'} />
         </div>
 
 
