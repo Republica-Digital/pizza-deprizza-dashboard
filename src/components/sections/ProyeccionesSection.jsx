@@ -584,6 +584,7 @@ export function ProyeccionesSection({
 }) {
   const [syncedObjective, setSyncedObjective] = useState(null)
   const [syncActive, setSyncActive] = useState(false)
+  const [platformSelection, setPlatformSelection] = useState(null)
 
   const handleObjectiveChange = useCallback((obj) => {
     if (syncActive) setSyncedObjective(obj)
@@ -602,6 +603,9 @@ export function ProyeccionesSection({
     const present = new Set(data.map(r => normPlat(r.plataforma)).filter(Boolean))
     return PLATFORM_ORDER.filter(p => present.has(p))
   }, [data])
+  const comparing = platformSelection === 'all' && platforms.length > 1
+  const activePlatform = platforms.includes(platformSelection) ? platformSelection : platforms[0]
+  const visiblePlatforms = comparing ? platforms : platforms.filter(platform => platform === activePlatform)
 
   if (loading) return <ProyeccionesSkeleton />
 
@@ -635,15 +639,10 @@ export function ProyeccionesSection({
         />
 
         {/* Sync toggle */}
-        {platforms.length > 1 && <button
+        {comparing && <button
           aria-pressed={syncActive}
           onClick={toggleSync}
-          className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-xl transition-all"
-          style={{
-            background: syncActive ? `${ACCENT}22` : 'rgba(255,255,255,0.06)',
-            border: `1px solid ${syncActive ? ACCENT + '55' : 'rgba(255,255,255,0.10)'}`,
-            color: syncActive ? ACCENT : 'rgba(255,255,255,0.5)',
-          }}
+          className="dashboard-sync flex items-center gap-2"
         >
           <span
             className="w-3 h-3 rounded-sm border flex-shrink-0 flex items-center justify-center"
@@ -655,16 +654,22 @@ export function ProyeccionesSection({
         </button>}
       </div>
 
-      {/* Platform cards stack */}
-      <div className="space-y-4">
-        {platforms.length > 0 ? (
-          platforms.map(platform => (
+      {platforms.length > 1 && <div className="dashboard-choice" role="group" aria-label="Plataforma de proyecciones">
+        {platforms.map(platform => <button type="button" key={platform}
+          aria-pressed={!comparing && activePlatform === platform}
+          onClick={() => setPlatformSelection(platform)}>{PLATFORM_CONFIG[platform].label}</button>)}
+        <button type="button" aria-pressed={comparing} onClick={() => setPlatformSelection('all')}>Comparar plataformas</button>
+      </div>}
+
+      <div className={`dashboard-projection-grid ${comparing ? 'dashboard-projection-compare' : ''}`}>
+        {visiblePlatforms.length > 0 ? (
+          visiblePlatforms.map(platform => (
             <PlatformCard
               key={platform}
               platform={platform}
               allRows={sourceRows}
               selectedMonth={selectedMonth}
-              syncedObjective={syncActive ? syncedObjective : null}
+              syncedObjective={comparing && syncActive ? syncedObjective : null}
               onObjectiveChange={handleObjectiveChange}
               allCampanas={allCampanas}
               googleAdsData={googleAdsData}

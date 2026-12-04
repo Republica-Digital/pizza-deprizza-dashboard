@@ -31,16 +31,15 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
 
   return (
     <aside
-      className={`fixed top-[46px] left-0 h-[calc(100vh-46px)] z-30 transition-all duration-300 sidebar-hideable ${
-        collapsed ? 'w-20' : 'w-[260px]'
-      }`}
+      className="dashboard-sidebar fixed left-0 z-30 transition-all duration-300 sidebar-hideable"
+      data-collapsed={collapsed}
       style={{
-        background: '#141210',
+        background: '#100f0f',
         borderRight: '1px solid rgba(255,255,255,0.08)',
       }}
     >
       <div className="flex flex-col h-full p-4">
-        <div className={`flex items-center min-h-[60px] mb-6 mt-1 px-1 ${collapsed ? 'justify-center' : ''}`}>
+        <div className={`flex items-center min-h-[48px] mb-4 px-1 ${collapsed ? 'justify-center' : ''}`}>
           <BrandLogo compact={collapsed} className={collapsed ? 'sidebar-logo sidebar-logo-collapsed' : 'sidebar-logo'} />
         </div>
 
@@ -55,6 +54,7 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
                 aria-label={item.label}
                 title={collapsed ? item.label : undefined}
                 to={`/dashboard/${marcaId}/${item.to}`}
+                onClick={() => { if (window.matchMedia('(max-width: 767px)').matches) setCollapsed(true) }}
                 className={({ isActive }) =>
                   `relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group ${
                     isActive ? 'text-white' : 'text-white/55 hover:text-white hover:bg-white/5'

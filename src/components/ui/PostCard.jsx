@@ -611,7 +611,7 @@ function ObjectiveCarousel({ group, platform }) {
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center justify-center">
+              {slides.length <= 7 && <div className="flex flex-wrap items-center justify-center">
                 {slides.map((entry, index) => (
                   <button key={index} type="button" aria-current={index === currentIndex ? 'true' : undefined}
                     aria-label={entry.label + ', publicación ' + (index + 1)} title={entry.label}
@@ -624,7 +624,7 @@ function ObjectiveCarousel({ group, platform }) {
                     ].join(' ')} />
                   </button>
                 ))}
-              </div>
+              </div>}
               <p className="text-center text-[11px] text-white/60" aria-live="polite">
                 {currentIndex + 1} de {slides.length} · {slide.label}
               </p>
@@ -643,21 +643,23 @@ function ObjectiveCarousel({ group, platform }) {
 }
 
 export function TopPostsSection({ posts = [], platform = 'facebook' }) {
+  const [selectedObjective, setSelectedObjective] = useState(null)
   const platformKey = normalizePlatform(platform)
   const platformPosts = (posts || []).filter(post => normalizePlatform(detectPlatform(post)) === platformKey)
   if (!platformPosts.length) return null
 
   const groups = groupTopPosts(platformPosts)
   const periodKey = [platformKey, platformPosts[0].marca, platformPosts[0].mes].join('|')
+  const group = groups.find(item => item.key === selectedObjective) || groups[0]
+  if (!group) return null
 
   return (
     <div className="space-y-4">
-      <div className="grid max-w-[1500px] items-start gap-4"
-        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 690px), 1fr))' }}>
-        {groups.map(group => (
-          <ObjectiveCarousel key={periodKey + '|' + group.key} group={group} platform={platformKey} />
-        ))}
-      </div>
+      {groups.length > 1 && <div className="dashboard-choice" role="group" aria-label="Objetivo del Top Post">
+        {groups.map(item => <button key={item.key} type="button" aria-pressed={group.key === item.key}
+          onClick={() => setSelectedObjective(item.key)}>{item.label}</button>)}
+      </div>}
+      <ObjectiveCarousel key={periodKey + '|' + group.key} group={group} platform={platformKey} />
     </div>
   )
 }

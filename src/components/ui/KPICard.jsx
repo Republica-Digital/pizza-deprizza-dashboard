@@ -99,7 +99,7 @@ export function KPICard({
     >
       <div className="relative">
         {/* Icon + badges row */}
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex items-start justify-between mb-2.5">
           {Icon && (
             <div
               className="dashboard-icon p-2"
@@ -162,7 +162,7 @@ export function KPICard({
 export function KPICardSkeleton() {
   return (
     <div className="glass-card rounded-2xl p-5 h-[160px]">
-      <div className="w-10 h-10 rounded-xl skeleton mb-4" />
+      <div className="w-10 h-10 rounded-xl skeleton mb-2.5" />
       <div className="h-3 w-20 skeleton rounded mb-2" />
       <div className="h-8 w-28 skeleton rounded mb-2" />
       <div className="h-10 w-full skeleton rounded mt-3" />

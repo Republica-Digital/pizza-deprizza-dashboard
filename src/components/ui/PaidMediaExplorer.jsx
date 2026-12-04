@@ -5,6 +5,7 @@ import {PaidMetricRow} from './PaidMetricRows'
 import {previousScope} from '../../utils/paidMetricComparisons.js'
 import {PaidComparisonChart,paidChartValue} from './PaidComparisonChart'
 import {paidNavigation} from '../../utils/paidMediaNavigation.js'
+import {Pagination} from './Pagination'
 import './PaidMediaExplorer.css'
 
 const money = value => value == null ? '—' : paidChartValue(value,'spend')
@@ -27,11 +28,17 @@ function Metrics({totals, objective, previous, year, omitFinance = false}) {
 }
 
 function CampaignList({campaigns, objective}) {
+  const [page, setPage] = useState(0)
   if (!campaigns.length) return <p className="paid-muted">Proyección registrada; sin resultados reportados para este esfuerzo.</p>
+  const pageSize = 7
+  const pageCount = Math.ceil(campaigns.length / pageSize)
+  const visiblePage = Math.min(page, pageCount - 1)
+  const first = visiblePage * pageSize
   return <details className="paid-campaign-list"><summary>Ver campañas incluidas ({campaigns.length})</summary>
     <div className="paid-table-wrap"><table><thead><tr><th>Campaña</th><th>Inversión</th><th>Resultado · {objective}</th></tr></thead><tbody>
-      {campaigns.map((row,index)=><tr key={`${row.nombre_campana}-${index}`}><td>{row.nombre_campana || 'Sin nombre de campaña'}</td><td>{money(row.inversion)}</td><td>{number(row.resultado)}</td></tr>)}
+      {campaigns.slice(first, first + pageSize).map((row,index)=><tr key={`${row.nombre_campana}-${first + index}`}><td>{row.nombre_campana || 'Sin nombre de campaña'}</td><td>{money(row.inversion)}</td><td>{number(row.resultado)}</td></tr>)}
     </tbody></table></div>
+    <Pagination page={visiblePage} pageCount={pageCount} onChange={setPage} label="Páginas de campañas" />
   </details>
 }
 

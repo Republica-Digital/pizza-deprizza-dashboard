@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { RefreshCw, Maximize2, Minimize2, FileDown, FileSpreadsheet, Loader } from 'lucide-react'
-import { formatMonthLong } from '../../utils/format'
+import { RefreshCw, Maximize2, Minimize2, FileDown, FileSpreadsheet, Loader, Sun, Moon } from 'lucide-react'
 import { DateRangePicker } from './DateRangePicker'
 
 export function Header({
@@ -10,6 +9,7 @@ export function Header({
   filterMode, onFilterModeChange, startDate, endDate, onRangeChange,
   minDate, maxDate,
   onRefresh, isRefreshing, presentationMode, setPresentationMode,
+  colorMode, onColorModeChange,
   onExportPDF, onExportExcel, isExporting, exportStatus, canExport,
 }) {
   const [exportMenuOpen, setExportMenuOpen] = useState(false)
@@ -29,28 +29,17 @@ export function Header({
     : 'Reporte mensual'
 
   return (
-    <header
-      className="sticky top-0 z-20 px-4 md:px-6 py-4"
-      style={{
-        background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 100%)',
-        backdropFilter: 'blur(16px)',
-      }}
-    >
+    <header className="dashboard-header z-20">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         {/* Left: title */}
         <div className="min-w-0 flex-1">
-          <h2 className="text-xs uppercase tracking-widest text-white/45 font-semibold">
+          <h2 className="dashboard-report-label">
             {subtitle}
           </h2>
-          <div className="flex items-center gap-3 flex-wrap mt-2">
-            {filterMode === 'month' && selectedMonth && (
-              <span className="text-white/40 font-normal"> {formatMonthLong(selectedMonth)}</span>
-            )}
-          </div>
         </div>
 
         {/* Right: controls */}
-        <div className="flex items-center gap-2">
+        <div className="dashboard-header-controls flex flex-wrap items-center gap-2">
           {/* Date picker */}
           <DateRangePicker
             mode={filterMode}
@@ -64,6 +53,15 @@ export function Header({
             minDate={minDate}
             maxDate={maxDate}
           />
+
+          <div className="dashboard-theme-picker" role="group" aria-label="Apariencia del dashboard">
+            <button type="button" aria-pressed={colorMode === 'light'} onClick={() => onColorModeChange('light')}>
+              <Sun size={16} aria-hidden="true" /> Claro
+            </button>
+            <button type="button" aria-pressed={colorMode === 'dark'} onClick={() => onColorModeChange('dark')}>
+              <Moon size={16} aria-hidden="true" /> Oscuro
+            </button>
+          </div>
 
           {/* Refresh */}
           <button

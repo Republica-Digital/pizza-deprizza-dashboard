@@ -2,7 +2,7 @@ import {hasMetric} from '../../utils/metricAvailability.js'
 import { Users, Eye, Heart, Megaphone, TrendingUp } from 'lucide-react'
 import { KPICard, KPICardSkeleton } from '../ui/KPICard'
 import { SectionHeader } from '../ui/SectionHeader'
-import { ChartCard, DistributionDonut } from '../ui/Charts'
+import { ChartCard } from '../ui/Charts'
 import { AccountHistoricalCarousel } from './Historical'
 import { KeyFindingsStrip, mergeLegacyObservations } from '../ui/EditorialInsights'
 import { SentimentGauge } from '../ui/SentimentGauge'
@@ -71,16 +71,16 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
     campByPlat[p] += safeNumber(c.inversion)
   }
   const investmentData = [
-    { name: 'Meta · Híbridas', value: campByPlat['meta'] || 0, color: '#f48416' },
-    { name: 'Facebook',  value: campByPlat['facebook'] || 0, color: '#3b82f6' },
-    { name: 'Instagram', value: campByPlat['instagram'] || 0, color: '#f97316' },
-    { name: 'TikTok',    value: campByPlat['tiktok'] || 0, color: '#a855f7' },
+    { name: 'Meta · Híbridas', value: campByPlat['meta'] || 0 },
+    { name: 'Facebook', value: campByPlat['facebook'] || 0 },
+    { name: 'Instagram', value: campByPlat['instagram'] || 0 },
+    { name: 'TikTok', value: campByPlat['tiktok'] || 0 },
     ...(showGoogleAds ? [{
       name: 'Google Ads',
       value: gadsInversion,
-      color: '#f59e0b',
     }] : []),
-  ].filter(d => d.value > 0)
+  ].filter(d => d.value > 0).sort((a, b) => b.value - a.value)
+  const distributedInvestment = investmentData.reduce((sum, row) => sum + row.value, 0)
 
 
   const editorialHallazgos = mergeLegacyObservations(
@@ -113,22 +113,24 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
 
       <div className="dashboard-overview-charts">
         <AccountHistoricalCarousel historical={historical} campanas={allCampanas} selectedMonth={selectedMonth} theme={theme} />
-        {investmentData.length>0 && <ChartCard title="Distribución de inversión" subtitle="Por plataforma" allowLogScale={false}>
-          {({ expanded }) => <DistributionDonut data={investmentData} expanded={expanded} />}
+        {distributedInvestment > 0 && <ChartCard title="Distribución de inversión" subtitle="Participación por plataforma" allowLogScale={false} expandable={false}>
+          <ul className="dashboard-investment-bars">
+            {investmentData.map(({ name, value }) => {
+              const share = value / distributedInvestment
+              return <li key={name}>
+                <div className="dashboard-investment-label"><span>{name}</span><strong>{formatCurrency(value)}</strong>
+                  <span>{share.toLocaleString('es-MX', { style: 'percent', maximumFractionDigits: 1 })}</span></div>
+                <div className="dashboard-investment-track" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></div>
+              </li>
+            })}
+          </ul>
         </ChartCard>}
-      </div>
-
-      {sentiment && [sentiment.positivo_pct,sentiment.neutro_pct,sentiment.negativo_pct].every(hasMetric) && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <ChartCard title="Sentiment de Marca" subtitle="Percepción del público" className="lg:col-span-3" allowLogScale={false} expandable={false}>
-            <SentimentGauge
-              positivo={sentiment.positivo_pct}
-              neutro={sentiment.neutro_pct}
-              negativo={sentiment.negativo_pct}
-            />
+        {sentiment && [sentiment.positivo_pct,sentiment.neutro_pct,sentiment.negativo_pct].every(hasMetric) && (
+          <ChartCard title="Sentiment de marca" subtitle="Percepción del público" allowLogScale={false} expandable={false}>
+            <SentimentGauge size="sm" positivo={sentiment.positivo_pct} neutro={sentiment.neutro_pct} negativo={sentiment.negativo_pct} />
           </ChartCard>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

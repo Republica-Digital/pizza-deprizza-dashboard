@@ -20,17 +20,17 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
 
   // Color of needle based on score
   const needleColor =
-    score >= 30 ? '#82ba97'
-    : score <= -30 ? '#ce8585'
-    : '#c8ad73'
+    score >= 30 ? 'var(--dashboard-positive)'
+    : score <= -30 ? 'var(--dashboard-negative)'
+    : 'var(--dashboard-warning)'
 
   // Verdict label
   const verdict =
-    score >= 50 ? { label: 'Excelente', color: '#82ba97' }
-    : score >= 20 ? { label: 'Positivo', color: '#98c9a6' }
-    : score >= -20 ? { label: 'Neutral', color: '#c8ad73' }
-    : score >= -50 ? { label: 'Negativo', color: '#dfa8a8' }
-    : { label: 'Crítico', color: '#ce8585' }
+    score >= 50 ? { label: 'Excelente', color: 'var(--dashboard-positive)' }
+    : score >= 20 ? { label: 'Positivo', color: 'var(--dashboard-positive)' }
+    : score >= -20 ? { label: 'Neutral', color: 'var(--dashboard-warning)' }
+    : score >= -50 ? { label: 'Negativo', color: 'var(--dashboard-negative)' }
+    : { label: 'Crítico', color: 'var(--dashboard-negative)' }
 
   // SVG dimensions
   const W = 280, H = 170
@@ -42,9 +42,9 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
       <svg viewBox={`0 0 ${W} ${H}`} className={`w-full ${compact ? 'max-w-[190px]' : 'max-w-[300px]'}`}>
         <defs>
           <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ce8585" />
-            <stop offset="50%" stopColor="#c8ad73" />
-            <stop offset="100%" stopColor="#82ba97" />
+            <stop offset="0%" stopColor="var(--dashboard-negative)" />
+            <stop offset="50%" stopColor="var(--dashboard-warning)" />
+            <stop offset="100%" stopColor="var(--dashboard-positive)" />
           </linearGradient>
           <filter id="needle-glow">
             <feGaussianBlur stdDeviation="2.5" result="b" />
@@ -58,7 +58,7 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
         {/* Background arc */}
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-          stroke="rgba(255,255,255,0.08)"
+          stroke="var(--dashboard-grid)"
           strokeWidth="22"
           fill="none"
           strokeLinecap="round"
@@ -81,7 +81,7 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
           const y1 = cy + (r - 16) * Math.sin(rad)
           const x2 = cx + (r + 4) * Math.cos(rad)
           const y2 = cy + (r + 4) * Math.sin(rad)
-          return <line key={a} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+          return <line key={a} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--dashboard-edge)" strokeWidth="1.5" />
         })}
 
         {/* Needle */}
@@ -126,9 +126,9 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
 
       {/* Breakdown */}
       <div className={`${compact ? 'mt-3 gap-2' : 'mt-6 gap-3'} grid grid-cols-3 w-full`}>
-        <SentimentChip label="Positivo" value={pos} color="#82ba97" animValue={animPos} compact={compact} />
-        <SentimentChip label="Neutro" value={neutro} color="#c8ad73" compact={compact} />
-        <SentimentChip label="Negativo" value={neg} color="#ce8585" compact={compact} />
+        <SentimentChip label="Positivo" value={pos} color="var(--dashboard-positive)" animValue={animPos} compact={compact} />
+        <SentimentChip label="Neutro" value={neutro} color="var(--dashboard-warning)" compact={compact} />
+        <SentimentChip label="Negativo" value={neg} color="var(--dashboard-negative)" compact={compact} />
       </div>
     </div>
   )

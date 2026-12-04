@@ -27,12 +27,12 @@ export function ChartCard({ title, subtitle, children, delay = 0, className = ''
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: delay * 0.08 }}
-        className={`glass-card rounded-2xl p-5 ${className}`}
+        className={`glass-card dashboard-chart-panel rounded-2xl ${className}`}
         data-insight-anchor={`chart-${title}`}
       >
         <div className="flex items-start justify-between mb-4 gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold font-display text-white tracking-tight truncate">{title}</h3>
+            <h3 className="text-base font-bold font-display text-white tracking-tight">{title}</h3>
             {subtitle && <p className="text-xs text-white/50 mt-0.5">{subtitle}</p>}
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
@@ -129,8 +129,8 @@ function sanitizeForLog(data, keys) {
 const DASH_PATTERNS = ['', '8 4', '3 3', '12 3 3 3', '6 6']
 const DOT_SHAPES = [
   (color) => ({ r: 5, fill: color, strokeWidth: 0 }),
-  (color) => ({ r: 5, fill: color, strokeWidth: 2, stroke: '#0a0a0a' }),
-  (color) => ({ r: 4, fill: '#0a0a0a', strokeWidth: 2, stroke: color }),
+  (color) => ({ r: 5, fill: color, strokeWidth: 2, stroke: 'var(--dashboard-panel)' }),
+  (color) => ({ r: 4, fill: 'var(--dashboard-panel)', strokeWidth: 2, stroke: color }),
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -197,21 +197,21 @@ function EnhancedTooltip({ active, payload, label, labelFormatter, lines }) {
   }
   return (
     <div style={{
-      background: 'rgba(15,15,25,0.97)',
-      border: '1px solid rgba(255,255,255,0.15)',
+      background: 'var(--dashboard-panel)',
+      border: '1px solid var(--dashboard-edge)',
       borderRadius: 12,
       padding: '12px 16px',
       boxShadow: '0 12px 40px -8px rgba(0,0,0,0.6)',
       minWidth: 160,
     }}>
-      <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+      <p style={{ color: 'var(--dashboard-muted)', fontSize: 13, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         {labelFormatter ? labelFormatter(label) : label}
       </p>
       {payload.map((entry, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: i < payload.length - 1 ? 5 : 0 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: entry.color, flexShrink: 0 }} />
-          <span style={{ color: 'rgba(255,255,255,0.65)', fontSize: 12 }}>{entry.name}:</span>
-          <span style={{ color: '#fff', fontSize: 13, fontWeight: 700, marginLeft: 'auto', paddingLeft: 12 }}>
+          <span style={{ color: 'var(--dashboard-muted)', fontSize: 12 }}>{entry.name}:</span>
+          <span style={{ color: 'var(--dashboard-fg)', fontSize: 13, fontWeight: 700, marginLeft: 'auto', paddingLeft: 12 }}>
             {formatEntry(entry)}
           </span>
         </div>
@@ -243,18 +243,18 @@ export function TrendLineChart({ data, lines, height = 280, xKey = 'mes', scale 
   return (
     <ResponsiveContainer width="100%" height={h}>
       <LineChart data={chartData} margin={{ top: 30, right: needsDualAxis ? 70 : 24, left: needsDualAxis ? 16 : 8, bottom: 8 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="rgba(255,255,255,0.5)" tickLine={false} axisLine={false} fontSize={11} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--dashboard-grid)" />
+        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis
           yAxisId="left"
           scale={scale === 'log' ? 'log' : 'auto'}
           domain={leftDomain}
           tickFormatter={formatNumber}
-          stroke="rgba(255,255,255,0.4)"
+          stroke="var(--dashboard-muted)"
           tickLine={false} axisLine={false}
-          width={58} fontSize={11}
+          width={58} fontSize={12}
           allowDataOverflow={scale === 'log'}
-          label={needsDualAxis && leftLabel ? { value: leftLabel, angle: -90, position: 'insideLeft', offset: 10, style: { fill: 'rgba(255,255,255,0.4)', fontSize: 10 } } : undefined}
+          label={needsDualAxis && leftLabel ? { value: leftLabel, angle: -90, position: 'insideLeft', offset: 10, style: { fill: 'var(--dashboard-muted)', fontSize: 12 } } : undefined}
         />
         {needsDualAxis && (
           <YAxis
@@ -262,14 +262,14 @@ export function TrendLineChart({ data, lines, height = 280, xKey = 'mes', scale 
             orientation="right"
             domain={rightDomain}
             tickFormatter={formatNumber}
-            stroke="rgba(255,255,255,0.3)"
+            stroke="var(--dashboard-muted)"
             tickLine={false} axisLine={false}
-            width={58} fontSize={11}
-            label={rightLabel ? { value: rightLabel, angle: 90, position: 'insideRight', offset: 10, style: { fill: 'rgba(255,255,255,0.3)', fontSize: 10 } } : undefined}
+            width={58} fontSize={12}
+            label={rightLabel ? { value: rightLabel, angle: 90, position: 'insideRight', offset: 10, style: { fill: 'var(--dashboard-muted)', fontSize: 12 } } : undefined}
           />
         )}
-        <Tooltip content={<EnhancedTooltip labelFormatter={formatMonthShort} />} cursor={{ stroke: 'rgba(255,255,255,0.2)', strokeWidth: 1 }} />
-        <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', paddingTop: 8 }} iconType="circle" />
+        <Tooltip content={<EnhancedTooltip labelFormatter={formatMonthShort} />} cursor={{ stroke: 'var(--dashboard-edge)', strokeWidth: 1 }} />
+        <Legend wrapperStyle={{ fontSize: 12, color: 'var(--dashboard-muted)', paddingTop: 8 }} iconType="circle" />
         {lines.map((line, idx) => {
           const isSecondary = needsDualAxis && secondaryKeys.includes(line.key)
           return (
@@ -283,14 +283,14 @@ export function TrendLineChart({ data, lines, height = 280, xKey = 'mes', scale 
               strokeWidth={2.5}
               strokeDasharray={DASH_PATTERNS[idx % DASH_PATTERNS.length]}
               dot={DOT_SHAPES[idx % DOT_SHAPES.length](line.color)}
-              activeDot={{ r: 8, strokeWidth: 2, stroke: line.color, fill: '#0a0a0a' }}
+              activeDot={{ r: 8, strokeWidth: 2, stroke: line.color, fill: 'var(--dashboard-panel)' }}
               isAnimationActive animationDuration={1000}
             >
               <LabelList
                 dataKey={line.key}
                 position="top"
                 formatter={formatNumber}
-                style={{ fill: line.color, fontSize: 10, fontWeight: 700 }}
+                style={{ fill: line.color, fontSize: 12, fontWeight: 700 }}
               />
             </Line>
           )
@@ -323,12 +323,12 @@ export function MultiScaleLineChart({ data, lines, height = 280, xKey = 'mes', e
   return (
     <ResponsiveContainer width="100%" height={h}>
       <LineChart data={data} margin={{ top: 30, right: 24, left: 8, bottom: 8 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--dashboard-grid)" />
         <XAxis
           dataKey={xKey}
           tickFormatter={formatMonthShort}
-          stroke="rgba(255,255,255,0.5)"
-          tickLine={false} axisLine={false} fontSize={11}
+          stroke="var(--dashboard-muted)"
+          tickLine={false} axisLine={false} fontSize={12}
         />
 
         {/* One hidden axis per series — provides individual scaling */}
@@ -339,18 +339,18 @@ export function MultiScaleLineChart({ data, lines, height = 280, xKey = 'mes', e
             domain={perSeriesDomain[line.key]}
             hide={idx !== 0}           // only show the first axis for scale reference
             tickFormatter={formatNumber}
-            stroke="rgba(255,255,255,0.4)"
+            stroke="var(--dashboard-muted)"
             tickLine={false} axisLine={false}
-            width={58} fontSize={11}
+            width={58} fontSize={12}
           />
         ))}
 
         <Tooltip
           content={<EnhancedTooltip labelFormatter={formatMonthShort} />}
-          cursor={{ stroke: 'rgba(255,255,255,0.2)', strokeWidth: 1 }}
+          cursor={{ stroke: 'var(--dashboard-edge)', strokeWidth: 1 }}
         />
         <Legend
-          wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', paddingTop: 8 }}
+          wrapperStyle={{ fontSize: 12, color: 'var(--dashboard-muted)', paddingTop: 8 }}
           iconType="circle"
           formatter={(value, entry) => (
             <span style={{ color: entry.color }}>{value}</span>
@@ -368,14 +368,14 @@ export function MultiScaleLineChart({ data, lines, height = 280, xKey = 'mes', e
             strokeWidth={2.5}
             strokeDasharray={DASH_PATTERNS[idx % DASH_PATTERNS.length]}
             dot={DOT_SHAPES[idx % DOT_SHAPES.length](line.color)}
-            activeDot={{ r: 8, strokeWidth: 2, stroke: line.color, fill: '#0a0a0a' }}
+            activeDot={{ r: 8, strokeWidth: 2, stroke: line.color, fill: 'var(--dashboard-panel)' }}
             isAnimationActive animationDuration={1000}
           >
             <LabelList
               dataKey={line.key}
               position="top"
               formatter={formatNumber}
-              style={{ fill: line.color, fontSize: 10, fontWeight: 700 }}
+              style={{ fill: line.color, fontSize: 12, fontWeight: 700 }}
             />
           </Line>
         ))}
@@ -432,10 +432,10 @@ export function MultiMetricLineChart({
         x={x}
         y={y + offset}
         textAnchor="middle"
-        fill={lines[lineIndex]?.color || '#fff'}
+        fill={lines[lineIndex]?.color || 'var(--dashboard-fg)'}
         fontSize={10}
         fontWeight={700}
-        style={{ paintOrder: 'stroke', stroke: 'rgba(5,5,12,0.9)', strokeWidth: 3 }}
+        style={{ paintOrder: 'stroke', stroke: 'var(--dashboard-panel)', strokeWidth: 3 }}
       >
         {formatLabel(lines[lineIndex], value)}
       </text>
@@ -445,8 +445,8 @@ export function MultiMetricLineChart({
   return (
     <ResponsiveContainer width="100%" height={h}>
       <LineChart data={safeData} margin={{ top: 42, right: 26 + Math.max(0, lines.length - 2) * 8, left: 8, bottom: 8 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="rgba(255,255,255,0.5)" tickLine={false} axisLine={false} fontSize={11} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--dashboard-grid)" />
+        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} fontSize={12} />
         {lines.map((line, idx) => (
           <YAxis
             key={axisIds[idx]}
@@ -455,7 +455,7 @@ export function MultiMetricLineChart({
             domain={scale === 'log' ? [1, 'auto'] : domains[line.key]}
             scale={scale === 'log' ? 'log' : 'auto'}
             tickFormatter={(v) => percentKeys.includes(line.key) ? `${Number(v).toFixed(0)}%` : formatNumber(v)}
-            stroke={idx === 0 ? 'rgba(255,255,255,0.4)' : `${line.color}99`}
+            stroke={idx === 0 ? 'var(--dashboard-muted)' : `${line.color}99`}
             tickLine={false}
             axisLine={false}
             width={idx === 0 ? 58 : 52}
@@ -466,9 +466,9 @@ export function MultiMetricLineChart({
         ))}
         <Tooltip
           content={<EnhancedTooltip labelFormatter={formatMonthShort} lines={lines.map(l => ({ key: l.key, format: percentKeys.includes(l.key) ? 'percent' : l.format }))} />}
-          cursor={{ stroke: 'rgba(255,255,255,0.2)', strokeWidth: 1 }}
+          cursor={{ stroke: 'var(--dashboard-edge)', strokeWidth: 1 }}
         />
-        <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', paddingTop: 10 }} iconType="circle" />
+        <Legend wrapperStyle={{ fontSize: 12, color: 'var(--dashboard-muted)', paddingTop: 10 }} iconType="circle" />
         {lines.map((line, idx) => (
           <Line
             key={line.key}
@@ -480,7 +480,7 @@ export function MultiMetricLineChart({
             strokeWidth={2.6}
             strokeDasharray={DASH_PATTERNS[idx % DASH_PATTERNS.length]}
             dot={DOT_SHAPES[idx % DOT_SHAPES.length](line.color)}
-            activeDot={{ r: 8, strokeWidth: 2, stroke: line.color, fill: '#0a0a0a' }}
+            activeDot={{ r: 8, strokeWidth: 2, stroke: line.color, fill: 'var(--dashboard-panel)' }}
             connectNulls={connectNulls}
             isAnimationActive
             animationDuration={800}
@@ -513,15 +513,15 @@ export function TrendAreaChart({ data, dataKey, color = '#FF6B00', height = 260,
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="rgba(255,255,255,0.5)" tickLine={false} axisLine={false} fontSize={11} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--dashboard-grid)" />
+        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis
           scale={scale === 'log' ? 'log' : 'auto'}
           domain={domain}
           tickFormatter={formatNumber}
-          stroke="rgba(255,255,255,0.5)"
+          stroke="var(--dashboard-muted)"
           tickLine={false} axisLine={false}
-          width={55} fontSize={11}
+          width={55} fontSize={12}
           allowDataOverflow={scale === 'log'}
         />
         <Tooltip content={<EnhancedTooltip labelFormatter={formatMonthShort} />} />
@@ -531,7 +531,7 @@ export function TrendAreaChart({ data, dataKey, color = '#FF6B00', height = 260,
           fill={`url(#area-${dataKey})`}
           isAnimationActive animationDuration={1000}
         >
-          <LabelList dataKey={dataKey} position="top" formatter={formatNumber} style={{ fill: '#fff', fontSize: 10, fontWeight: 600 }} />
+          <LabelList dataKey={dataKey} position="top" formatter={formatNumber} style={{ fill: 'var(--dashboard-fg)', fontSize: 12, fontWeight: 600 }} />
         </Area>
       </AreaChart>
     </ResponsiveContainer>
@@ -549,22 +549,22 @@ export function ComparisonBarChart({ data, bars, height = 280, xKey = 'name', sc
   return (
     <ResponsiveContainer width="100%" height={h}>
       <BarChart data={chartData} margin={{ top: 30, right: 24, left: 8, bottom: 8 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.08)" />
-        <XAxis dataKey={xKey} stroke="rgba(255,255,255,0.5)" tickLine={false} axisLine={false} fontSize={11} />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dashboard-grid)" />
+        <XAxis dataKey={xKey} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis
           scale={scale === 'log' ? 'log' : 'auto'}
           domain={domain}
           tickFormatter={formatNumber}
-          stroke="rgba(255,255,255,0.5)"
+          stroke="var(--dashboard-muted)"
           tickLine={false} axisLine={false}
-          width={55} fontSize={11}
+          width={55} fontSize={12}
           allowDataOverflow={scale === 'log'}
         />
-        <Tooltip content={<EnhancedTooltip />} cursor={{ fill: 'rgba(255,255,255,0.06)' }} />
-        <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', paddingTop: 8 }} iconType="circle" />
+        <Tooltip content={<EnhancedTooltip />} cursor={{ fill: 'var(--dashboard-subtle)' }} />
+        <Legend wrapperStyle={{ fontSize: 12, color: 'var(--dashboard-muted)', paddingTop: 8 }} iconType="circle" />
         {bars.map((bar) => (
           <Bar key={bar.key} dataKey={bar.key} name={bar.name} fill={bar.color} radius={[8, 8, 0, 0]} maxBarSize={56}>
-            <LabelList dataKey={bar.key} position="top" formatter={formatNumber} style={{ fill: bar.color, fontSize: 10, fontWeight: 600 }} />
+            <LabelList dataKey={bar.key} position="top" formatter={formatNumber} style={{ fill: bar.color, fontSize: 12, fontWeight: 600 }} />
           </Bar>
         ))}
       </BarChart>
@@ -582,24 +582,24 @@ function ProjectionTooltip({ active, payload, label, labelFormatter }) {
   const realVal = real?.value || 0
   const metaVal = meta?.value || 0
   const pct = metaVal > 0 ? (realVal / metaVal) * 100 : 0
-  const pctColor = pct >= 100 ? '#22c55e' : pct >= 80 ? '#facc15' : '#ef4444'
+  const pctColor = pct >= 100 ? '#22c55e' : pct >= 80 ? 'var(--dashboard-warning)' : '#ef4444'
   return (
-    <div style={{ background: 'rgba(15,15,25,0.97)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 12, padding: '12px 16px', boxShadow: '0 12px 40px -8px rgba(0,0,0,0.6)', minWidth: 190 }}>
-      <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 11, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+    <div style={{ background: 'var(--dashboard-panel)', border: '1px solid var(--dashboard-edge)', borderRadius: 12, padding: '12px 16px', boxShadow: '0 12px 40px -8px rgba(0,0,0,0.6)', minWidth: 190 }}>
+      <p style={{ color: 'var(--dashboard-muted)', fontSize: 13, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         {labelFormatter ? labelFormatter(label) : label}
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
         <div style={{ width: 8, height: 8, borderRadius: 2, background: pctColor, flexShrink: 0 }} />
-        <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>Real:</span>
-        <span style={{ color: '#fff', fontSize: 13, fontWeight: 700, marginLeft: 'auto', paddingLeft: 12 }}>{formatNumberFull(realVal)}</span>
+        <span style={{ color: 'var(--dashboard-muted)', fontSize: 12 }}>Real:</span>
+        <span style={{ color: 'var(--dashboard-fg)', fontSize: 13, fontWeight: 700, marginLeft: 'auto', paddingLeft: 12 }}>{formatNumberFull(realVal)}</span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
-        <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#facc15', flexShrink: 0 }} />
-        <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>Proyección:</span>
-        <span style={{ color: '#fff', fontSize: 13, fontWeight: 700, marginLeft: 'auto', paddingLeft: 12 }}>{formatNumberFull(metaVal)}</span>
+        <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--dashboard-warning)', flexShrink: 0 }} />
+        <span style={{ color: 'var(--dashboard-muted)', fontSize: 12 }}>Proyección:</span>
+        <span style={{ color: 'var(--dashboard-fg)', fontSize: 13, fontWeight: 700, marginLeft: 'auto', paddingLeft: 12 }}>{formatNumberFull(metaVal)}</span>
       </div>
       {metaVal > 0 && (
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', marginTop: 6, paddingTop: 6, textAlign: 'center' }}>
+        <div style={{ borderTop: '1px solid var(--dashboard-edge)', marginTop: 6, paddingTop: 6, textAlign: 'center' }}>
           <span style={{ color: pctColor, fontSize: 14, fontWeight: 700 }}>{truncTo(pct, 1)}% cumplimiento</span>
         </div>
       )}
@@ -612,7 +612,7 @@ function AchievementBar(props) {
   const real = parseFloat(payload?.Real) || 0
   const meta = parseFloat(payload?.Meta) || 0
   const pct = meta > 0 ? (real / meta) * 100 : 0
-  const fill = pct >= 100 ? '#22c55e' : pct >= 80 ? '#facc15' : '#ef4444'
+  const fill = pct >= 100 ? '#22c55e' : pct >= 80 ? 'var(--dashboard-warning)' : '#ef4444'
   if (barHeight <= 0) return null
   return (
     <g>
@@ -633,10 +633,10 @@ function AchievementLabel(props) {
   const real = parseFloat(data[index].Real) || 0
   const meta = parseFloat(data[index].Meta) || 0
   const pct = meta > 0 ? (real / meta) * 100 : 0
-  const color = pct >= 100 ? '#22c55e' : pct >= 80 ? '#facc15' : '#ef4444'
+  const color = pct >= 100 ? '#22c55e' : pct >= 80 ? 'var(--dashboard-warning)' : '#ef4444'
   return (
     <g>
-      <text x={x + width / 2} y={y - 18} textAnchor="middle" fill="#fff" fontSize={11} fontWeight={600}>{formatNumber(value)}</text>
+      <text x={x + width / 2} y={y - 18} textAnchor="middle" fill="var(--dashboard-fg)" fontSize={12} fontWeight={600}>{formatNumber(value)}</text>
       {meta > 0 && <text x={x + width / 2} y={y - 5} textAnchor="middle" fill={color} fontSize={10} fontWeight={700}>{truncTo(pct, 0)}%</text>}
     </g>
   )
@@ -654,16 +654,16 @@ export function ProjectionComboChart({ data, color = '#22c55e', height = 300, xK
   return (
     <ResponsiveContainer width="100%" height={h}>
       <ComposedChart data={chartData} margin={{ top: 40, right: 24, left: 8, bottom: 8 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.08)" />
-        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="rgba(255,255,255,0.5)" tickLine={false} axisLine={false} fontSize={11} />
-        <YAxis scale={scale === 'log' ? 'log' : 'auto'} domain={domain} tickFormatter={formatNumber} stroke="rgba(255,255,255,0.5)" tickLine={false} axisLine={false} width={55} fontSize={11} />
-        <Tooltip content={<ProjectionTooltip labelFormatter={formatMonthShort} />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-        <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', paddingTop: 8 }} payload={[{ value: 'Real', type: 'rect', color: '#22c55e' }, { value: 'Meta', type: 'line', color: '#facc15' }]} />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dashboard-grid)" />
+        <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} fontSize={12} />
+        <YAxis scale={scale === 'log' ? 'log' : 'auto'} domain={domain} tickFormatter={formatNumber} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} width={55} fontSize={12} />
+        <Tooltip content={<ProjectionTooltip labelFormatter={formatMonthShort} />} cursor={{ fill: 'var(--dashboard-subtle)' }} />
+        <Legend wrapperStyle={{ fontSize: 12, color: 'var(--dashboard-muted)', paddingTop: 8 }} payload={[{ value: 'Real', type: 'rect', color: '#22c55e' }, { value: 'Meta', type: 'line', color: 'var(--dashboard-warning)' }]} />
         <Bar dataKey="Real" name="Real" maxBarSize={52} shape={<AchievementBar />} isAnimationActive animationDuration={800}>
           <LabelList dataKey="Real" position="top" content={<AchievementLabel data={chartData} />} />
         </Bar>
-        <Line type="monotone" dataKey="Meta" name="Meta" stroke="#facc15" strokeWidth={2.5} strokeDasharray="8 4" dot={{ r: 4, fill: '#facc15', strokeWidth: 0 }} activeDot={{ r: 7, strokeWidth: 2, stroke: '#facc15', fill: '#0a0a0a' }} isAnimationActive animationDuration={1000}>
-          <LabelList dataKey="Meta" position="bottom" formatter={formatNumber} style={{ fill: '#facc15', fontSize: 10, fontWeight: 600 }} />
+        <Line type="monotone" dataKey="Meta" name="Meta" stroke="var(--dashboard-warning)" strokeWidth={2.5} strokeDasharray="8 4" dot={{ r: 4, fill: 'var(--dashboard-warning)', strokeWidth: 0 }} activeDot={{ r: 7, strokeWidth: 2, stroke: 'var(--dashboard-warning)', fill: 'var(--dashboard-panel)' }} isAnimationActive animationDuration={1000}>
+          <LabelList dataKey="Meta" position="bottom" formatter={formatNumber} style={{ fill: 'var(--dashboard-warning)', fontSize: 12, fontWeight: 600 }} />
         </Line>
       </ComposedChart>
     </ResponsiveContainer>
@@ -688,7 +688,7 @@ function DonutLabel({ cx, cy, midAngle, innerRadius, outerRadius, name, percent,
       textAnchor={x > cx ? 'start' : 'end'}
       dominantBaseline="central"
       fill={fill}
-      fontSize={11}
+      fontSize={12}
       fontWeight={700}
     >
       {`${name}: ${(percent * 100).toFixed(0)}%`}
@@ -701,12 +701,12 @@ function DonutTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const entry = payload[0]
   return (
-    <div style={{ background: 'rgba(15,15,25,0.97)', border: `1px solid ${entry.payload.color}55`, borderRadius: 10, padding: '10px 14px', boxShadow: '0 8px 24px -4px rgba(0,0,0,0.5)' }}>
+    <div style={{ background: 'var(--dashboard-panel)', border: `1px solid ${entry.payload.color}55`, borderRadius: 10, padding: '10px 14px', boxShadow: '0 8px 24px -4px rgba(0,0,0,0.5)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ width: 10, height: 10, borderRadius: '50%', background: entry.payload.color }} />
-        <span style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{entry.name}</span>
+        <span style={{ color: 'var(--dashboard-fg)', fontSize: 13, fontWeight: 700 }}>{entry.name}</span>
       </div>
-      <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 4 }}>
+      <p style={{ color: 'var(--dashboard-muted)', fontSize: 12, marginTop: 4 }}>
         {formatNumberFull(entry.value)} · {(entry.payload.percent * 100).toFixed(1)}%
       </p>
     </div>

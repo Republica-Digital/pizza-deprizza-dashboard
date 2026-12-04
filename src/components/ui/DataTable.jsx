@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { Pagination } from './Pagination'
 
-export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos disponibles' }) {
+export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos disponibles', pageSize = 8 }) {
+  const [page, setPage] = useState(0)
   if (!data?.length) {
     return (
       <div className="glass-card rounded-2xl py-10 text-center">
@@ -9,6 +12,9 @@ export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos d
     )
   }
 
+  const pageCount = Math.ceil(data.length / pageSize)
+  const visiblePage = Math.min(page, pageCount - 1)
+  const firstRow = visiblePage * pageSize
   return (
     <div className="glass-card rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
@@ -18,7 +24,7 @@ export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos d
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-white/60 ${
+                  className={`px-3 py-2.5 text-sm font-bold text-white/75 ${
                     col.align === 'right' ? 'text-right' : 'text-left'
                   }`}
                 >
@@ -28,9 +34,9 @@ export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos d
             </tr>
           </thead>
           <tbody>
-            {data.map((row, idx) => (
+            {data.slice(firstRow, firstRow + pageSize).map((row, idx) => (
               <motion.tr
-                key={idx}
+                key={firstRow + idx}
                 data-insight-anchor={`table-row-${[row.id,row.plaza,row.objetivo,row.metrica,row.competidor,row.nombre_campana,row[columns[0]?.key]].filter(value=>typeof value==='string').join('|').slice(0,160)}`}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -52,6 +58,7 @@ export function DataTable({ columns = [], data = [], emptyMessage = 'Sin datos d
           </tbody>
         </table>
       </div>
+      <Pagination page={visiblePage} pageCount={pageCount} onChange={setPage} label="Páginas de la tabla" total={data.length} />
     </div>
   )
 }

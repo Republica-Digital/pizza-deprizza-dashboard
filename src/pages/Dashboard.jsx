@@ -2,7 +2,7 @@ import '../dashboard.css'
 import { api } from '../components/editor/Auth'
 import { editorialRows } from '../utils/editorExport'
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Sidebar } from '../components/layout/Sidebar'
 import { Header } from '../components/layout/Header'
 import { useSheetData } from '../hooks/useSheetData'
@@ -20,9 +20,12 @@ import { detectAvailableBuckets } from '../utils/campaigns'
 import { pizzaTheme as defaultTheme } from '../utils/brandTheme'
 
 const brandThemes = {}
+const themePreferenceKey = 'pizza-deprizza-theme'
 
 export function Dashboard() {
   const marcaId = 'pizza-deprizza'
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.matchMedia('(max-width: 767px)').matches)
   useEffect(() => {
     const query = window.matchMedia('(max-width: 767px)')
@@ -35,6 +38,22 @@ export function Dashboard() {
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
   const [presentationMode, setPresentationMode] = useState(false)
+  const [colorMode, setColorMode] = useState(() => {
+    try {
+      return localStorage.getItem(themePreferenceKey) === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+  useEffect(() => {
+    document.documentElement.dataset.dashboardTheme = colorMode
+    try {
+      localStorage.setItem(themePreferenceKey, colorMode)
+    } catch {
+      // The active theme still works when browser storage is unavailable.
+    }
+    return () => { delete document.documentElement.dataset.dashboardTheme }
+  }, [colorMode])
   const [bucket, setBucket] = useState('mensual')
   const [exportStatus, setExportStatus] = useState(null)
 
@@ -172,7 +191,7 @@ export function Dashboard() {
 
   return (
     <InsightsProvider month={filterMode === 'month' ? effectiveMonth : null}>
-    <div data-insight-surface className="dashboard-surface min-h-screen text-white">
+    <div data-insight-surface className={`dashboard-surface min-h-screen ${presentationMode ? 'presentation-mode' : ''}`}>
       <div className="relative flex min-h-screen">
         <Sidebar
           marcaId={marcaId}
@@ -188,7 +207,7 @@ export function Dashboard() {
           presentationMode={presentationMode}
         />
 
-        <main className={`dashboard-main flex-1 min-w-0 transition-all duration-300 ${sidebarCollapsed ? 'ml-20' : 'ml-[260px]'}`}>
+        <main className="dashboard-main flex-1 min-w-0 transition-all duration-300">
           <Header
             marcaId={marcaId}
             brandConfig={brandConfig}
@@ -207,6 +226,8 @@ export function Dashboard() {
             isRefreshing={isRefreshing}
             presentationMode={presentationMode}
             setPresentationMode={setPresentationMode}
+            colorMode={colorMode}
+            onColorModeChange={setColorMode}
             onExportPDF={handleExportPDF}
             onExportExcel={handleExportExcel}
             isExporting={!!exportStatus&&!exportStatus.startsWith('Error')}

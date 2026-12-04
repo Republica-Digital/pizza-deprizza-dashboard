@@ -1,9 +1,10 @@
 import { api } from './Auth'
 import { useRef, useState } from 'react'
 import { findingCards, findingBlocks } from '../../utils/findingCards.js'
+import { Pagination } from '../ui/Pagination'
 
 export const newBlock = (type = 'paragraph') => ({ id: crypto.randomUUID(), type, text: '', color: '#ffffff', size: 16, bold: false, italic: false, underline: false })
-const textStyle = block => ({ color: block.color, fontSize: `${block.size}px`, fontWeight: block.bold ? 'bold' : undefined, fontStyle: block.italic ? 'italic' : undefined, textDecoration: block.underline ? 'underline' : undefined, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' })
+const textStyle = block => ({ '--finding-color': block.color?.toLowerCase() === '#ffffff' ? 'var(--dashboard-fg)' : block.color, color: 'var(--finding-color, var(--dashboard-fg))', fontSize: `max(.875rem, ${block.size}px)`, fontWeight: block.bold ? 'bold' : undefined, fontStyle: block.italic ? 'italic' : undefined, textDecoration: block.underline ? 'underline' : undefined, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' })
 
 function FindingText({ blocks }) {
   const content = []
@@ -27,17 +28,23 @@ function FindingText({ blocks }) {
 }
 
 export function RichBlocks({ blocks = [], itemLabel = 'hallazgo' }) {
-  return <div className="rich-blocks finding-cards">{findingCards(blocks).map((card, index) => {
+  const [page, setPage] = useState(0)
+  const cards = findingCards(blocks)
+  const pageSize = 3
+  const pageCount = Math.max(1, Math.ceil(cards.length / pageSize))
+  const visiblePage = Math.min(page, pageCount - 1)
+  const first = visiblePage * pageSize
+  return <div className="rich-blocks finding-cards">{cards.slice(first, first + pageSize).map((card, index) => {
     const images = card.blocks.filter(block => block.type === 'image')
     const text = card.blocks.filter(block => block.type !== 'image')
     return <article className="finding-card" key={card.id}>
-      <header className="finding-card-heading"><span className="finding-number">{index + 1}</span><h3>{card.title || `${itemLabel.charAt(0).toUpperCase()+itemLabel.slice(1)} ${index + 1}`}</h3></header>
+      <header className="finding-card-heading"><span className="finding-number">{first + index + 1}</span><h3>{card.title || `${itemLabel.charAt(0).toUpperCase()+itemLabel.slice(1)} ${first + index + 1}`}</h3></header>
       <div className={`finding-card-body ${images.length ? 'with-images' : ''}`}>
         {images.length > 0 && <div className="finding-images">{images.map(image => <figure key={image.id}><img src={image.src} alt={image.text || card.title || 'Imagen del hallazgo'} loading="lazy" />{image.text && <figcaption>{image.text}</figcaption>}</figure>)}</div>}
         <FindingText blocks={text} />
       </div>
     </article>
-  })}</div>
+  })}<Pagination page={visiblePage} pageCount={pageCount} onChange={setPage} label={`Páginas de ${itemLabel}`} /></div>
 }
 
 function ContentEditor({ block, index, onChange, onRemove, disabled, onlyBlock }) {

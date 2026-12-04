@@ -3,6 +3,7 @@ import {Facebook,Instagram,Music2,Users} from 'lucide-react'
 import {SectionHeader,EmptyState} from '../ui/SectionHeader'
 import {PlatformSubnav} from '../ui/PlatformSubnav'
 import {DataTable} from '../ui/DataTable'
+import {Pagination} from '../ui/Pagination'
 import {CompetenciaHistory} from './Historical'
 import {formatMonthLong} from '../../utils/format'
 import {COMPETITION_METRICS,calculateQuarterBenchmark,calculateRanking,calculateShareOfVoice,calculateBenchmarkVariation,formatCompetitionPercent,formatRankingValue,getBrandAliases,isMainBrand,normalizePlatformKey,normalizeCompetitorId} from '../../utils/competitionAnalytics'
@@ -16,8 +17,13 @@ function BenchmarkMetric({metric,current,benchmark}){
  return <article className="competition-stat" data-insight-anchor={`competition-benchmark-${metric.key}`}><h3>{metric.label}</h3><div className="competition-value-row"><strong>{formatRankingValue(current,metric)}</strong>{delta!=null&&<span className={`competition-delta ${tone}`}>{signed(delta)}</span>}</div><p>{benchmark==null?'Sin referencia trimestral':<>Benchmark <b>{formatRankingValue(benchmark,metric)}</b></>}</p></article>
 }
 export function CompetitionRanking({ranking,metric}){
+ const [page,setPage]=useState(0)
+ const size=8
+ const pageCount=Math.max(1,Math.ceil(ranking.length/size))
+ const visiblePage=Math.min(page,pageCount-1)
+ const rows=ranking.slice(visiblePage*size,(visiblePage+1)*size)
  const min=Math.min(0,...ranking.map(row=>row.value)),max=Math.max(0,...ranking.map(row=>row.value)),range=max-min||1
- return <figure className="competition-bars" aria-label={`Ranking de ${metric.label}`}>{ranking.map(row=><div className={`competition-bar-row ${row.isBrand?'is-brand':''}`} key={row.competidor}><div className="competition-profile"><span>{row.position}.</span><b>{row.competidor}</b></div><div className="competition-track" aria-hidden="true"><i style={{left:`${-min/range*100}%`}}/><span style={{left:`${(Math.min(0,row.value)-min)/range*100}%`,width:`${Math.abs(row.value)/range*100}%`}}/></div><strong>{formatRankingValue(row.value,metric)}</strong></div>)}<figcaption>{metric.label} · Mismo indicador y periodo para todos los perfiles</figcaption></figure>
+ return <><figure className="competition-bars" aria-label={`Ranking de ${metric.label}`}>{rows.map(row=><div className={`competition-bar-row ${row.isBrand?'is-brand':''}`} key={row.competidor}><div className="competition-profile"><span>{row.position}.</span><b>{row.competidor}</b></div><div className="competition-track" aria-hidden="true"><i style={{left:`${-min/range*100}%`}}/><span style={{left:`${(Math.min(0,row.value)-min)/range*100}%`,width:`${Math.abs(row.value)/range*100}%`}}/></div><strong>{formatRankingValue(row.value,metric)}</strong></div>)}<figcaption>{metric.label} · Mismo indicador y periodo para todos los perfiles</figcaption></figure><Pagination page={visiblePage} pageCount={pageCount} onChange={setPage} label="Páginas del ranking" /></>
 }
 export function CompetenciaSection({platform,allData=[],selectedMonth,brandId,brandConfig,loading}){
  const cfg=PLATFORM_CONFIG[platform]||PLATFORM_CONFIG.facebook
