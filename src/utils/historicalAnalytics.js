@@ -1,3 +1,4 @@
+import {hasMetric} from './metricAvailability.js'
 import { safeNumber } from './format'
 import { getCampaignPlatform, normalizeMetricKey } from './campaigns'
 
@@ -41,30 +42,16 @@ function aggregatePlatformRows(rows = []) {
     // last row for stock metrics (followers) and sums for flow metrics.
     const sorted = [...monthRows].sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')))
     const last = sorted[sorted.length - 1] || {}
-    const seguidores = safeNumber(last.seguidores || monthRows[monthRows.length - 1]?.seguidores)
-    const alcance = monthRows.reduce((sum, r) => sum + safeNumber(r.alcance), 0)
-    const views = monthRows.reduce((sum, r) => sum + safeNumber(r.views), 0)
-    const interacciones = monthRows.reduce((sum, r) => sum + safeNumber(r.interacciones), 0)
-    const publicaciones = monthRows.reduce((sum, r) => sum + safeNumber(r.publicaciones), 0)
-
-    // If the source is already monthly, the row value is preferred over a sum.
-    const source = monthRows.length === 1 ? monthRows[0] : last
-    const sourceReach = safeNumber(source.alcance)
-    const sourceViews = safeNumber(source.views)
-    const sourceInteractions = safeNumber(source.interacciones)
-    const sourceFollowers = safeNumber(source.seguidores)
-
-    const finalReach = monthRows.length === 1 ? sourceReach : alcance
-    const finalViews = monthRows.length === 1 ? sourceViews : views
-    const finalInteractions = monthRows.length === 1 ? sourceInteractions : interacciones
-    const finalFollowers = sourceFollowers || seguidores
-
-    const rawER = safeNumber(source.engagement_rate)
+    const sum = key => monthRows.some(row=>hasMetric(row[key]))
+      ? monthRows.reduce((total,row)=>total+safeNumber(row[key]),0) : null
+    const finalFollowers = [...sorted].reverse().find(row=>hasMetric(row.seguidores))?.seguidores ?? null
+    const finalReach = sum('alcance')
+    const finalViews = sum('views')
+    const finalInteractions = sum('interacciones')
+    const publicaciones = sum('publicaciones')
     const base = finalReach || finalViews
-    const derivedER = base > 0 ? (finalInteractions / base) * 100 : 0
-    // Existing dashboard stores ER as decimal (0.025 = 2.5%). Preserve that
-    // convention in the normalized row so the UI can render it consistently.
-    const engagementRate = rawER > 0 ? rawER * 100 : derivedER
+    const engagementRate = hasMetric(last.engagement_rate) ? Number(last.engagement_rate)*100
+      : base>0 && finalInteractions!=null ? finalInteractions/base*100 : null
 
     return {
       mes,
@@ -100,10 +87,11 @@ export function buildAccountHistory({ facebook = [], instagram = [], tiktok = []
     const fb = maps.facebook.get(mes) || {}
     const ig = maps.instagram.get(mes) || {}
     const tt = maps.tiktok.get(mes) || {}
-    const seguidores = safeNumber(fb.seguidores) + safeNumber(ig.seguidores) + safeNumber(tt.seguidores)
-    const alcance = safeNumber(fb.alcance) + safeNumber(ig.alcance) + safeNumber(tt.views)
-    const interacciones = safeNumber(fb.interacciones) + safeNumber(ig.interacciones) + safeNumber(tt.interacciones)
-    const engagementRate = alcance > 0 ? (interacciones / alcance) * 100 : 0
+    const sumAvailable = values => values.some(hasMetric) ? values.reduce((sum,value)=>sum+safeNumber(value),0) : null
+    const seguidores = sumAvailable([fb.seguidores,ig.seguidores,tt.seguidores])
+    const alcance = sumAvailable([fb.alcance,ig.alcance,tt.views])
+    const interacciones = sumAvailable([fb.interacciones,ig.interacciones,tt.interacciones])
+    const engagementRate = alcance>0 && interacciones!=null ? interacciones/alcance*100 : null
     return { mes, seguidores, alcance, interacciones, engagement_rate: engagementRate }
   })
 

@@ -26,13 +26,13 @@ function aggregateRows(rows, extraFields = []) {
   for (const field of LAST_FIELDS) {
     for (let i = sorted.length - 1; i >= 0; i--) {
       const v = safeNumber(sorted[i][field], NaN)
-      if (!isNaN(v) && v > 0) { result[field] = v; break }
+      if (!isNaN(v) && v >= 0) { result[field] = v; break }
     }
   }
 
-  const totalInteracciones = safeNumber(result.interacciones)
+  const totalInteracciones = safeNumber(result.interacciones, NaN)
   const totalAlcance = safeNumber(result.alcance) || safeNumber(result.views)
-  if (totalAlcance > 0) result.engagement_rate = totalInteracciones / totalAlcance
+  if (totalAlcance > 0 && Number.isFinite(totalInteracciones)) result.engagement_rate = totalInteracciones / totalAlcance
 
   if (safeNumber(result.views) > 0 && result.reproducciones_completas !== undefined) result.vtr = result.reproducciones_completas / result.views
   return result

@@ -35,8 +35,7 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
         collapsed ? 'w-20' : 'w-[260px]'
       }`}
       style={{
-        background: theme.sidebarBg || 'rgba(0,0,0,0.40)',
-        backdropFilter: 'blur(24px) saturate(180%)',
+        background: '#141210',
         borderRight: '1px solid rgba(255,255,255,0.08)',
       }}
     >
@@ -53,6 +52,8 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
             return (
               <NavLink
                 key={item.to}
+                aria-label={item.label}
+                title={collapsed ? item.label : undefined}
                 to={`/dashboard/${marcaId}/${item.to}`}
                 className={({ isActive }) =>
                   `relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group ${
@@ -67,9 +68,8 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
                         layoutId="active-pill"
                         className="absolute inset-0 rounded-xl"
                         style={{
-                          background: `linear-gradient(135deg, ${theme.primary}33, ${theme.primary}11)`,
+                          background: `${theme.primary}1f`,
                           border: `1px solid ${theme.primary}55`,
-                          boxShadow: `0 4px 16px -4px ${theme.primary}55`,
                         }}
                         transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
                       />
@@ -85,6 +85,7 @@ export function Sidebar({ brandConfig, theme, collapsed, setCollapsed, features 
 
         <button
           onClick={() => setCollapsed(!collapsed)}
+          aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}
           className="mt-4 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-white/40 hover:text-white hover:bg-white/5 transition-colors"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : (

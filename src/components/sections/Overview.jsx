@@ -1,3 +1,4 @@
+import {hasMetric} from '../../utils/metricAvailability.js'
 import { Users, Eye, Heart, Megaphone, TrendingUp } from 'lucide-react'
 import { KPICard, KPICardSkeleton } from '../ui/KPICard'
 import { SectionHeader } from '../ui/SectionHeader'
@@ -27,6 +28,9 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
   const tt = data.tiktok
   const sentiment = data.sentiment
   const showGoogleAds = features?.googleAds !== false
+
+  const records = [fb, ig, tt]
+  const hasSocial = key => records.some(row=>hasMetric(row?.[key]))
 
   // Aggregate KPIs
   const totalSeguidores    = safeNumber(fb?.seguidores)    + safeNumber(ig?.seguidores)    + safeNumber(tt?.seguidores)
@@ -78,7 +82,6 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
     }] : []),
   ].filter(d => d.value > 0)
 
-  const totalInversionAll = investmentData.reduce((s, d) => s + d.value, 0)
 
   const editorialHallazgos = mergeLegacyObservations(
     (hallazgos || []).filter(h => String(h.seccion || '').toLowerCase() === 'overview'),
@@ -98,40 +101,24 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard title="Seguidores Totales" value={totalSeguidores}    icon={Users}     accentColor={theme.primary} variation={pctChange(totalSeguidores, prevSeguidores)} variationYear={pctChange(totalSeguidores, yearSeguidores)} delay={0} />
-        <KPICard title="Alcance / Views"    value={totalAlcance}       icon={Eye}       accentColor="#22d3ee"       variation={pctChange(totalAlcance, prevAlcance)} variationYear={pctChange(totalAlcance, yearAlcance)} delay={1} />
-        <KPICard title="Interacciones"      value={totalInteracciones} icon={Heart}     accentColor="#ec4899"       variation={pctChange(totalInteracciones, prevInteracciones)} variationYear={pctChange(totalInteracciones, yearInteracciones)} delay={2} />
-        <KPICard title="Inversión Total"    value={totalInversion}     icon={Megaphone} accentColor="#f59e0b"       variation={pctChange(totalInversion, prevInversion)} variationYear={pctChange(totalInversion, yearInversion)} formatter={v => formatCurrency(v)} delay={3} />
+        <KPICard title="Seguidores Totales" value={(hasSocial('seguidores')) ? totalSeguidores : null}    icon={Users}     accentColor={theme.primary} variation={pctChange(totalSeguidores, prevSeguidores)} variationYear={pctChange(totalSeguidores, yearSeguidores)} delay={0} />
+        <KPICard title="Alcance y reproducciones" subtitle="Alcance de Facebook e Instagram + reproducciones de TikTok"    value={(hasMetric(fb?.alcance)||hasMetric(ig?.alcance)||hasMetric(tt?.views)) ? totalAlcance : null}       icon={Eye}       accentColor="#22d3ee"       variation={pctChange(totalAlcance, prevAlcance)} variationYear={pctChange(totalAlcance, yearAlcance)} delay={1} />
+        <KPICard title="Interacciones"      value={(hasSocial('interacciones')) ? totalInteracciones : null} icon={Heart}     accentColor="#ec4899"       variation={pctChange(totalInteracciones, prevInteracciones)} variationYear={pctChange(totalInteracciones, yearInteracciones)} delay={2} />
+        <KPICard title="Inversión Total"    value={([...(data.campanas||[]),...(showGoogleAds?data.googleAds||[]:[])].some(row=>hasMetric(row.inversion))) ? totalInversion : null}     icon={Megaphone} accentColor="#f59e0b"       variation={pctChange(totalInversion, prevInversion)} variationYear={pctChange(totalInversion, yearInversion)} formatter={v => formatCurrency(v)} delay={3} />
       </div>
 
       {editorialHallazgos.length > 0 && (
         <KeyFindingsStrip items={editorialHallazgos} accent={theme.primary} max={3} />
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          <AccountHistoricalCarousel historical={historical} campanas={allCampanas} selectedMonth={selectedMonth} theme={theme} />
-        </div>
-
-        <ChartCard title="Distribución de Inversión" subtitle="Mix por canal" allowLogScale={false}>
-          {({ expanded }) => (
-            investmentData.length > 0 ? (
-              <DistributionDonut
-                data={investmentData}
-                centerLabel="Total"
-                centerValue={formatCurrency(totalInversionAll)}
-                expanded={expanded}
-              />
-            ) : (
-              <div className="h-40 flex items-center justify-center text-white/40 text-sm">
-                Sin inversión registrada
-              </div>
-            )
-          )}
-        </ChartCard>
+      <div className="dashboard-overview-charts">
+        <AccountHistoricalCarousel historical={historical} campanas={allCampanas} selectedMonth={selectedMonth} theme={theme} />
+        {investmentData.length>0 && <ChartCard title="Distribución de inversión" subtitle="Por plataforma" allowLogScale={false}>
+          {({ expanded }) => <DistributionDonut data={investmentData} expanded={expanded} />}
+        </ChartCard>}
       </div>
 
-      {sentiment && (
+      {sentiment && [sentiment.positivo_pct,sentiment.neutro_pct,sentiment.negativo_pct].every(hasMetric) && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <ChartCard title="Sentiment de Marca" subtitle="Percepción del público" className="lg:col-span-3" allowLogScale={false} expandable={false}>
             <SentimentGauge

@@ -1,7 +1,7 @@
 import { InsightPin } from '../editor/Insights'
 import { motion } from 'framer-motion'
 
-export function SectionHeader({ icon: Icon, title, subtitle, accentColor = '#ffffff', actions = null }) {
+export function SectionHeader({ icon: Icon, title, subtitle, actions = null }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }}
@@ -12,18 +12,8 @@ export function SectionHeader({ icon: Icon, title, subtitle, accentColor = '#fff
     >
       <div className="flex items-center gap-3">
         {Icon && (
-          <div
-            className="p-3 rounded-2xl relative"
-            style={{
-              background: `${accentColor}20`,
-              boxShadow: `inset 0 0 0 1px ${accentColor}30`,
-            }}
-          >
-            <Icon className="w-5 h-5" style={{ color: accentColor }} />
-            <div
-              className="absolute inset-0 rounded-2xl blur-xl opacity-40"
-              style={{ background: accentColor }}
-            />
+          <div className="dashboard-icon p-2.5">
+            <Icon className="w-5 h-5" aria-hidden="true" />
           </div>
         )}
         <div>
@@ -41,11 +31,11 @@ export function EmptyState({ icon: Icon, title, message }) {
     <motion.div
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="glass-card rounded-2xl py-16 px-6 flex flex-col items-center text-center"
+      className="glass-card rounded-2xl py-8 px-5 flex flex-col items-center text-center"
     >
       {Icon && (
-        <div className="w-16 h-16 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-center mb-4">
-          <Icon className="w-7 h-7 text-white/40" />
+        <div className="w-11 h-11 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-center mb-4">
+          <Icon className="w-5 h-5 text-white/40" />
         </div>
       )}
       <h3 className="text-base font-semibold text-white/85 mb-1">{title}</h3>

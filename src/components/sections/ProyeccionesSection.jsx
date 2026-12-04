@@ -1,5 +1,7 @@
+import {PaidMetricRow} from '../ui/PaidMetricRows'
+import {hasComparableMonths, hasMetric} from '../../utils/metricAvailability.js'
 import {ALL_PLAZAS,availablePlazas,filterPlaza} from '../../utils/plazas.js'
-import {projectionActual} from '../../utils/reportData.js'
+import {campaignsForProjection} from '../../utils/reportData.js'
 import {PlazaTabs} from '../ui/PlazaBreakdown'
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -13,7 +15,7 @@ import { campaignMetricKey, enrichCampaignRows } from '../../utils/historicalAna
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
 // ─────────────────────────────────────────────────────────────────────────────
-const ACCENT = '#22c55e'
+const ACCENT = '#f48416'
 
 const PLATFORM_CONFIG = {
   meta:      { label: 'Meta · Híbridas', color: '#f48416', bg: '#100f0f' },
@@ -54,6 +56,7 @@ function getComplianceColor(pct) {
 }
 
 function computePct(real, meta) {
+  if(!hasMetric(real)||!hasMetric(meta))return null
   const r = safeNumber(real)
   const m = safeNumber(meta)
   if (!m) return null
@@ -134,66 +137,16 @@ function PlatformIcon({ platform, size = 20 }) {
 // ComplianceCard — used when only 1 month of data
 // ─────────────────────────────────────────────────────────────────────────────
 function ComplianceCard({ metrica, real, proyeccion, observacion }) {
-  const pct = computePct(real, proyeccion)
-  const hasMeta = safeNumber(proyeccion) > 0
-  const color = pct !== null ? getComplianceColor(pct) : 'rgba(255,255,255,0.4)'
-
-  const Icon = pct === null ? null
-    : pct >= 100 ? CheckCircle2
-    : pct >= 80  ? AlertCircle
-    : XCircle
-
+  const format = value => hasMetric(value) ? formatNumberFull(value) : '—'
   return (
-    <div className="flex flex-col gap-4 p-2">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <p className="text-xs text-white/50 uppercase tracking-wider mb-1">{metrica}</p>
-          <p className="text-3xl font-bold font-display text-white">{formatNumberFull(real)}</p>
-          {hasMeta && (
-            <p className="text-xs text-white/50 mt-1">
-              Proyección: <span className="text-white/70 font-semibold">{formatNumberFull(proyeccion)}</span>
-            </p>
-          )}
-        </div>
-
-        {hasMeta && pct !== null && (
-          <div className="flex flex-col items-center gap-1">
-            <div
-              className="w-20 h-20 rounded-full flex items-center justify-center border-4"
-              style={{ borderColor: color, background: `${color}18` }}
-            >
-              <span className="text-lg font-bold" style={{ color }}>
-                {truncTo(pct, 0)}%
-              </span>
-            </div>
-            {Icon && <Icon className="w-4 h-4" style={{ color }} />}
-          </div>
-        )}
-
-        {!hasMeta && (
-          <span className="text-xs px-2 py-1 rounded-full text-white/40 border border-white/10">
-            Solo resultados
-          </span>
-        )}
-      </div>
-
-      {hasMeta && pct !== null && (
-        <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-700"
-            style={{
-              width: `${Math.min(pct, 100)}%`,
-              background: color,
-            }}
-          />
-        </div>
-      )}
-
-      {observacion && (
-        <p className="text-xs text-white/50 italic border-l-2 pl-3" style={{ borderColor: color + '66' }}>
-          {observacion}
-        </p>
-      )}
+    <div className="space-y-4">
+      <p className="dashboard-note">{metrica}</p>
+      <dl className="paid-kpi-rows">
+        <PaidMetricRow label="Resultado" value={real} target={proyeccion}
+          referenceLabel={hasMetric(proyeccion) ? 'Proyección' : undefined}
+          comparisonLabel="vs proyección" format={format} />
+      </dl>
+      {observacion && <p className="dashboard-note">{observacion}</p>}
     </div>
   )
 }
@@ -204,12 +157,13 @@ function ComplianceCard({ metrica, real, proyeccion, observacion }) {
 function MetricSlide({ metricRows, color, selectedMonth }) {
   // metricRows: array of { mes, proyeccion, real, observacion } sorted by mes, filtered by group
   // Filter out rows with no data at all
-  const validRows = metricRows.filter(r => safeNumber(r.real) > 0 || safeNumber(r.proyeccion) > 0)
+  const validRows = metricRows.filter(r => (!selectedMonth || r.mes<=selectedMonth) && (hasMetric(r.real) || hasMetric(r.proyeccion)))
 
-  if (validRows.length === 0) {
+  const currentRow = selectedMonth ? validRows.find(row => row.mes === selectedMonth) : validRows.at(-1)
+  if (!currentRow) {
     return (
       <div className="flex items-center justify-center h-48 text-white/30 text-sm">
-        Sin datos registrados
+        Sin datos del periodo seleccionado
       </div>
     )
   }
@@ -217,10 +171,7 @@ function MetricSlide({ metricRows, color, selectedMonth }) {
   const metrica = validRows[0]?.metrica || validRows[0]?.objetivo || '—'
   const hasMeta = validRows.some(r => safeNumber(r.proyeccion) > 0)
 
-  // Current month row for the card summary
-  const currentRow = validRows.find(r => r.mes === selectedMonth) || validRows[validRows.length - 1]
-
-  if (validRows.length === 1) {
+  if (!hasComparableMonths(validRows, ['real', 'proyeccion'], selectedMonth)) {
     return (
       <ComplianceCard
         metrica={metrica}
@@ -234,8 +185,8 @@ function MetricSlide({ metricRows, color, selectedMonth }) {
   // 2+ months: use ProjectionComboChart
   const chartData = validRows.map(r => ({
     mes: r.mes,
-    Real: safeNumber(r.real),
-    Meta: safeNumber(r.proyeccion),
+    Real: r.real ?? null,
+    Meta: r.proyeccion ?? null,
   }))
 
   return (
@@ -474,7 +425,7 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
     const map = new Map()
     for (const r of rows) {
       const key = r.metrica || r.objetivo || '—'
-      let real = 0
+      let real = null
       if (platform === 'google') {
         const metricaLower = String(r.metrica || '').toLowerCase()
         const objLower = String(r.objetivo || '').toLowerCase()
@@ -484,13 +435,16 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
           else if (objLower === 'video' || metricaLower.includes('view')) real = perf.video
         }
       } else {
-        const objKey = campaignMetricKey({ objetivo_detectado: r.objetivo || r.metrica })
-        real = projectionActual(r,allCampanas).resultado
+        const actuals = campaignsForProjection(r,allCampanas).filter(row=>hasMetric(row.resultado))
+        real = actuals.length ? actuals.reduce((sum,row)=>sum+safeNumber(row.resultado),0) : null
       }
-      const enrichedRow = { ...r, real, proyeccion: safeNumber(r.proyeccion) }
+      const enrichedRow = { ...r, real, proyeccion: hasMetric(r.proyeccion) ? safeNumber(r.proyeccion) : null }
       if (!map.has(key)) map.set(key, [])
       const previous=map.get(key).find(row=>row.mes===r.mes)
-      if(previous){previous.real+=real;previous.proyeccion+=safeNumber(r.proyeccion)}else map.get(key).push(enrichedRow)
+      if(previous){
+        if(real!=null)previous.real=(previous.real??0)+real
+        if(enrichedRow.proyeccion!=null)previous.proyeccion=(previous.proyeccion??0)+enrichedRow.proyeccion
+      }else map.get(key).push(enrichedRow)
     }
     return Array.from(map.entries()).map(([key, rows]) => ({
       key,
@@ -645,9 +599,9 @@ export function ProyeccionesSection({
 
   // Detect platforms present in data (ordered)
   const platforms = useMemo(() => {
-    const present = new Set(sourceRows.map(r => normPlat(r.plataforma)).filter(Boolean))
+    const present = new Set(data.map(r => normPlat(r.plataforma)).filter(Boolean))
     return PLATFORM_ORDER.filter(p => present.has(p))
-  }, [sourceRows])
+  }, [data])
 
   if (loading) return <ProyeccionesSkeleton />
 
@@ -681,7 +635,8 @@ export function ProyeccionesSection({
         />
 
         {/* Sync toggle */}
-        <button
+        {platforms.length > 1 && <button
+          aria-pressed={syncActive}
           onClick={toggleSync}
           className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-xl transition-all"
           style={{
@@ -697,7 +652,7 @@ export function ProyeccionesSection({
             {syncActive && <span className="w-1.5 h-1.5 rounded-sm" style={{ background: ACCENT }} />}
           </span>
           Sincronizar objetivos
-        </button>
+        </button>}
       </div>
 
       {/* Platform cards stack */}

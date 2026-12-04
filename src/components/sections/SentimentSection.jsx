@@ -1,3 +1,4 @@
+import {hasMetric} from '../../utils/metricAvailability.js'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageSquare, ChevronLeft, ChevronRight, Image as ImageIcon, X } from 'lucide-react'
@@ -141,7 +142,7 @@ export function SentimentSection({ data, capturas = [], observaciones, loading, 
     )
   }
 
-  if (!data) {
+  if (![data?.positivo_pct,data?.neutro_pct,data?.negativo_pct].every(hasMetric) && !data?.descripcion?.trim() && !capturas.some(c=>classifyCaptura(c))) {
     return (
       <div className="space-y-6">
         <SectionHeader icon={MessageSquare} title="Sentiment" subtitle="Sin datos para este mes" accentColor={ACCENT} />
@@ -193,27 +194,17 @@ export function SentimentSection({ data, capturas = [], observaciones, loading, 
         accentColor={ACCENT}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard title="Termómetro de Sentiment" subtitle="Score neto del mes" allowLogScale={false} expandable={false}>
-          <SentimentGauge
-            positivo={data.positivo_pct}
-            neutro={data.neutro_pct}
-            negativo={data.negativo_pct}
-            size="sm"
-          />
-        </ChartCard>
-
-        <ChartCard title="Análisis Cualitativo" subtitle="Resumen de la conversación" allowLogScale={false} expandable={false}>
-          {data.descripcion ? (
-            <div className="space-y-4">
-              <p className="text-white/85 leading-relaxed text-[15px] whitespace-pre-line">
-                {data.descripcion}
-              </p>
-            </div>
-          ) : (
-            <p className="text-white/40 text-sm">Sin descripción cualitativa disponible</p>
-          )}
-        </ChartCard>
+      <div className="dashboard-overview-charts">
+        {[data?.positivo_pct,data?.neutro_pct,data?.negativo_pct].every(hasMetric) && (
+          <ChartCard title="Percepción del mes" subtitle="Balance de sentimiento" allowLogScale={false} expandable={false}>
+            <SentimentGauge positivo={data.positivo_pct} neutro={data.neutro_pct} negativo={data.negativo_pct} size="sm" />
+          </ChartCard>
+        )}
+        {data?.descripcion?.trim() && (
+          <ChartCard title="Análisis cualitativo" allowLogScale={false} expandable={false}>
+            <p className="text-white/85 leading-relaxed text-sm whitespace-pre-line">{data.descripcion}</p>
+          </ChartCard>
+        )}
       </div>
 
       {validCapturas.length > 0 && (
@@ -230,6 +221,7 @@ export function SentimentSection({ data, capturas = [], observaciones, loading, 
                 <>
                   <button
                     onClick={prev}
+                    aria-label="Comentarios anteriores"
                     className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-colors border border-white/10"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -239,6 +231,7 @@ export function SentimentSection({ data, capturas = [], observaciones, loading, 
                   </span>
                   <button
                     onClick={next}
+                    aria-label="Comentarios siguientes"
                     className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-colors border border-white/10"
                   >
                     <ChevronRight className="w-4 h-4" />

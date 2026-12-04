@@ -1,3 +1,4 @@
+import {hasMetric} from './metricAvailability.js'
 // ─────────────────────────────────────────────────────────────────────────────
 // paidMediaAnalytics.js
 // KPI catalog + insight calculations for the Paid Media historical explorer.
@@ -82,9 +83,9 @@ export function buildPaidMediaKPICatalog(campanas = [], platform, socialRows = [
     const key = campaignMetricKey(row)
     const bucket = byMonth.get(row.mes)
     if (!bucket) continue
-    if (!bucket[key]) bucket[key] = { result: 0, spend: 0, impresiones: 0, hasImpresiones: false }
-    bucket[key].result += safeNumber(row.resultado)
-    bucket[key].spend += safeNumber(row.inversion)
+    if (!bucket[key]) bucket[key] = { result: null, spend: null, impresiones: 0, hasImpresiones: false }
+    if(hasMetric(row.resultado))bucket[key].result=(bucket[key].result??0)+safeNumber(row.resultado)
+    if(hasMetric(row.inversion))bucket[key].spend=(bucket[key].spend??0)+safeNumber(row.inversion)
     // Solo cuenta impresiones si la celda trae un dato real — así una campaña
     // sin ese dato no se confunde con impresiones = 0.
     if (row.impresiones !== undefined && row.impresiones !== null && String(row.impresiones).trim() !== '') {
@@ -109,7 +110,7 @@ export function buildPaidMediaKPICatalog(campanas = [], platform, socialRows = [
       const cell = byMonth.get(mes)?.[key]
       resultSeries[mes] = cell ? cell.result : null
       spendSeries[mes] = cell ? cell.spend : null
-      if (cell && cell.result > 0) {
+      if (cell && cell.result > 0 && cell.spend != null) {
         costSeries[mes] = isAlcanceLike(label) ? (cell.spend / cell.result) * 1000 : cell.spend / cell.result
         hasCost = true
       } else {
@@ -119,7 +120,7 @@ export function buildPaidMediaKPICatalog(campanas = [], platform, socialRows = [
         const fans = fansByMonth.get(mes)
         rateSeries[mes] = cell && cell.result != null && fans > 0 ? (cell.result / fans) * 100 : null
       } else if (impressionRateLabel) {
-        rateSeries[mes] = cell && cell.hasImpresiones && cell.impresiones > 0 ? (cell.result / cell.impresiones) * 100 : null
+        rateSeries[mes] = cell && cell.result != null && cell.hasImpresiones && cell.impresiones > 0 ? (cell.result / cell.impresiones) * 100 : null
       } else {
         rateSeries[mes] = null
       }
@@ -154,7 +155,8 @@ export function buildPaidMediaKPICatalog(campanas = [], platform, socialRows = [
   for (const mes of months) {
     const bucket = byMonth.get(mes)
     if (!bucket || Object.keys(bucket).length === 0) { totalSeries[mes] = null; continue }
-    totalSeries[mes] = Object.values(bucket).reduce((sum, v) => sum + v.spend, 0)
+    const spends = Object.values(bucket).map(v=>v.spend).filter(hasMetric)
+    totalSeries[mes] = spends.length ? spends.reduce((sum,spend)=>sum+spend,0) : null
   }
   kpis.unshift({
     id: 'spend::__total__', objectiveKey: '__total__', label: 'Inversión total', role: 'investment-total',

@@ -375,7 +375,7 @@ function ImagePreview({ src, isVideo, onFail }) {
 function Placeholder({ platform, isVideo }) {
   const style = PLATFORM_STYLES[platform] || PLATFORM_STYLES.facebook
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br ${style.gradient}`} style={{ height: EMBED_HEIGHT }}>
+    <div className={`relative overflow-hidden bg-[#191715]`} style={{ height: EMBED_HEIGHT }}>
       <div className="absolute inset-0 opacity-30">
         <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/20 blur-3xl" />
         <div className="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-black/20 blur-3xl" />
@@ -584,7 +584,6 @@ function ObjectiveCarousel({ group, platform }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const { label, icon: Icon, slides, highlights, opportunities, editorialOrder } = group
   const currentIndex = Math.min(activeIndex, slides.length - 1)
-  const style = PLATFORM_STYLES[platform] || PLATFORM_STYLES.facebook
   const arrowStyle = 'rounded-lg border border-white/10 bg-white/5 p-2 text-white hover:bg-white/15 disabled:opacity-30'
   const slide = slides[currentIndex]
   const slideKey = [currentIndex, slide.post.embed_url, slide.post.imagen_url].join('|')
@@ -592,7 +591,7 @@ function ObjectiveCarousel({ group, platform }) {
   return (
     <section aria-label={label} className="glass-card min-w-0 overflow-hidden rounded-2xl">
       <header className="flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-3">
-        <span className="rounded-lg border p-2 text-white" style={{ background: style.bg, borderColor: style.border }}>
+        <span className="dashboard-icon p-2">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
@@ -653,10 +652,6 @@ export function TopPostsSection({ posts = [], platform = 'facebook' }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Trophy className="h-4 w-4 text-amber-400" aria-hidden="true" />
-        <h3 className="text-base font-bold font-display text-white">Top Posts del Mes</h3>
-      </div>
       <div className="grid max-w-[1500px] items-start gap-4"
         style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 690px), 1fr))' }}>
         {groups.map(group => (

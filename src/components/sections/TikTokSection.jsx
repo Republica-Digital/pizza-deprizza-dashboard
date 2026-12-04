@@ -1,3 +1,5 @@
+import {hasMetric} from '../../utils/metricAvailability.js'
+import {hasPlatformHistory} from '../../utils/availableDashboardHistory.js'
 import { Music2, Users, Eye, Heart, TrendingUp, Megaphone, Play, LineChart } from 'lucide-react'
 import { KPICard, KPICardSkeleton } from '../ui/KPICard'
 import { SectionHeader, EmptyState } from '../ui/SectionHeader'
@@ -39,7 +41,7 @@ export function TikTokSection({
     )
   }
 
-  const engagement = (Math.floor(safeNumber(data.engagement_rate) * 10000) / 100).toFixed(2)
+  const engagement = (Math.floor(safeNumber(data.engagement_rate, NaN) * 10000) / 100).toFixed(2)
 
   const pm = prevMonth(data?.mes)
   const prevData = (historical || []).find(r => r.mes === pm)
@@ -66,47 +68,41 @@ export function TikTokSection({
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard title="Seguidores"       value={safeNumber(data.seguidores)}        icon={Users}      accentColor={ACCENT}     variation={pctChange(data.seguidores, prevData?.seguidores)} variationYear={pctChange(data.seguidores, yearData?.seguidores)} delay={0} />
-        <KPICard title="Views"            value={safeNumber(data.views)}             icon={Play}       accentColor="#f97316"    variation={pctChange(data.views, prevData?.views)} variationYear={pctChange(data.views, yearData?.views)} delay={1} />
-        <KPICard title="Reproducciones completas"        value={safeNumber(data.reproducciones_completas)}          icon={Eye}        accentColor="#a78bfa"    variation={pctChange(data.reproducciones_completas, prevData?.reproducciones_completas)} variationYear={pctChange(data.reproducciones_completas, yearData?.reproducciones_completas)} delay={2} />
-        <KPICard title="Interacciones"    value={safeNumber(data.interacciones)}     icon={Heart}      accentColor="#f43f5e"    variation={pctChange(data.interacciones, prevData?.interacciones)} variationYear={pctChange(data.interacciones, yearData?.interacciones)} delay={3} />
+        <KPICard title="Seguidores"       value={data.seguidores}        icon={Users}      accentColor={ACCENT}     variation={pctChange(data.seguidores, prevData?.seguidores)} variationYear={pctChange(data.seguidores, yearData?.seguidores)} delay={0} />
+        <KPICard title="Views"            value={data.views}             icon={Play}       accentColor="#f97316"    variation={pctChange(data.views, prevData?.views)} variationYear={pctChange(data.views, yearData?.views)} delay={1} />
+        <KPICard title="Reproducciones completas"        value={data.reproducciones_completas}          icon={Eye}        accentColor="#a78bfa"    variation={pctChange(data.reproducciones_completas, prevData?.reproducciones_completas)} variationYear={pctChange(data.reproducciones_completas, yearData?.reproducciones_completas)} delay={2} />
+        <KPICard title="Interacciones"    value={data.interacciones}     icon={Heart}      accentColor="#f43f5e"    variation={pctChange(data.interacciones, prevData?.interacciones)} variationYear={pctChange(data.interacciones, yearData?.interacciones)} delay={3} />
       </div>
 
       {data.vtr !== undefined && <KPICard title="VTR completo" value={data.vtr * 100} suffix="%" icon={Eye} accentColor="#a78bfa" formatter={v => Number(v).toFixed(2)} variation={pctChange(data.vtr, prevData?.vtr)} variationYear={pctChange(data.vtr, yearData?.vtr)} />}
 
       {[
-        safeNumber(data.engagement_rate) > 0,
-        safeNumber(data.nuevos_seguidores) > 0,
-        safeNumber(data.publicaciones) > 0,
+        hasMetric(data.engagement_rate),
+        hasMetric(data.nuevos_seguidores),
+        hasMetric(data.publicaciones),
       ].some(Boolean) && (
         <div className="grid grid-cols-3 gap-4">
-          {safeNumber(data.engagement_rate) > 0 && (
-            <KPICard title="Engagement" value={engagement} suffix="%" icon={TrendingUp}
+          {hasMetric(data.engagement_rate) && (
+            <KPICard title="Engagement" value={hasMetric(data.engagement_rate) ? engagement : null} suffix="%" icon={TrendingUp}
               accentColor="#22c55e" formatter={v => v} variation={pctChange(parseFloat(engagement), prevEngagement)} variationYear={pctChange(parseFloat(engagement), yearEngagement)} delay={4} />
           )}
-          {safeNumber(data.nuevos_seguidores) > 0 && (
-            <KPICard title="Nuevos Seguidores" value={safeNumber(data.nuevos_seguidores)}
+          {hasMetric(data.nuevos_seguidores) && (
+            <KPICard title="Nuevos Seguidores" value={data.nuevos_seguidores}
               icon={Users} accentColor={ACCENT} variation={pctChange(data.nuevos_seguidores, prevData?.nuevos_seguidores)} variationYear={pctChange(data.nuevos_seguidores, yearData?.nuevos_seguidores)} delay={5} />
           )}
-          {safeNumber(data.publicaciones) > 0 && (
-            <KPICard title="Publicaciones" value={safeNumber(data.publicaciones)}
+          {hasMetric(data.publicaciones) && (
+            <KPICard title="Publicaciones" value={data.publicaciones}
               icon={Megaphone} accentColor="#a78bfa" variation={pctChange(data.publicaciones, prevData?.publicaciones)} delay={6} />
           )}
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-4 flex-wrap rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${ACCENT}18`, border: `1px solid ${ACCENT}30` }}>
-            <LineChart className="w-4 h-4" style={{ color: ACCENT }} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-white">¿Quieres analizar el histórico?</p>
-            <p className="text-xs text-white/45 mt-0.5">Fanpage y Paid Media, con selección de KPIs y lectura automática.</p>
-          </div>
-        </div>
-        <button onClick={() => navigate(`/dashboard/${marcaId}/tiktok/historico`)} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white border" style={{ background: `${ACCENT}18`, borderColor: `${ACCENT}55` }}>Ver histórico →</button>
-      </div>
+      {hasPlatformHistory(historical, allCampanas, 'tiktok', data.mes) && (
+        <button type="button" className="dashboard-history-link"
+          onClick={() => navigate(`/dashboard/${marcaId}/${'tiktok'}/historico`)}>
+          <LineChart size={16} /> Ver histórico
+        </button>
+      )}
 
     </div>
   )

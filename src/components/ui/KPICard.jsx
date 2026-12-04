@@ -79,11 +79,11 @@ export function KPICard({
   const animated = useCountUp(isCountable ? numValue : 0, { duration: 1200, decimals: valueDecimals })
   const display = isCountable
     ? (formatter ? formatter(animated) : formatNumber(animated))
-    : value
+    : (value ?? '—')
 
-  const hasVar   = variation !== null && variation !== undefined && !isNaN(parseFloat(variation))
-  const hasProj  = variationProj !== null && variationProj !== undefined && !isNaN(parseFloat(variationProj))
-  const hasYear  = variationYear !== null && variationYear !== undefined && !isNaN(parseFloat(variationYear))
+  const hasVar   = value != null && variation !== null && variation !== undefined && !isNaN(parseFloat(variation))
+  const hasProj  = value != null && variationProj !== null && variationProj !== undefined && !isNaN(parseFloat(variationProj))
+  const hasYear  = value != null && variationYear !== null && variationYear !== undefined && !isNaN(parseFloat(variationYear))
   const numVar   = hasVar ? parseFloat(variation) : 0
 
   const trendColor = hasVar ? ((lowerIsBetter ? numVar < 0 : numVar > 0) ? '#22c55e' : (lowerIsBetter ? numVar > 0 : numVar < 0) ? '#ef4444' : accentColor) : accentColor
@@ -94,26 +94,17 @@ export function KPICard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: delay * 0.07, ease: [0.16, 1, 0.3, 1] }}
-      className="glass-card relative overflow-hidden rounded-2xl p-5 group"
+      className="glass-card dashboard-kpi relative rounded-2xl"
       data-insight-anchor={`kpi-${title}`}
     >
-      <div
-        className="absolute -top-16 -right-16 w-40 h-40 rounded-full blur-3xl opacity-30 transition-opacity group-hover:opacity-50"
-        style={{ background: accentColor }}
-      />
-
       <div className="relative">
         {/* Icon + badges row */}
         <div className="flex items-start justify-between mb-4">
           {Icon && (
             <div
-              className="p-2.5 rounded-xl"
-              style={{
-                background: `${accentColor}22`,
-                boxShadow: `inset 0 0 0 1px ${accentColor}33`,
-              }}
+              className="dashboard-icon p-2"
             >
-              <Icon className="w-4 h-4" style={{ color: accentColor }} />
+              <Icon className="w-4 h-4" />
             </div>
           )}
 
@@ -126,13 +117,13 @@ export function KPICard({
           )}
         </div>
 
-        <p className="text-[11px] font-semibold text-white/55 mb-1.5 uppercase tracking-wider">
+        <p className="text-xs font-semibold text-white/70 mb-1.5">
           {title} <InsightPin anchor={`kpi-${title}`} label={title} />
         </p>
 
         <div className="flex items-baseline gap-1 mb-1">
-          <span className="text-3xl font-bold font-display text-white tracking-tight">
-            {prefix}{display}{suffix}
+          <span className="dashboard-kpi-number font-bold font-display text-white">
+            {value==null ? '—' : <>{prefix}{display}{suffix}</>}
           </span>
         </div>
 

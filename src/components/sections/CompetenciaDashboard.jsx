@@ -5,7 +5,7 @@ import {PlatformSubnav} from '../ui/PlatformSubnav'
 import {DataTable} from '../ui/DataTable'
 import {CompetenciaHistory} from './Historical'
 import {formatMonthLong} from '../../utils/format'
-import {COMPETITION_METRICS,calculateQuarterBenchmark,calculateRanking,calculateShareOfVoice,calculateBenchmarkVariation,formatCompetitionPercent,formatRankingValue,getBrandAliases,isMainBrand,normalizePlatformKey} from '../../utils/competitionAnalytics'
+import {COMPETITION_METRICS,calculateQuarterBenchmark,calculateRanking,calculateShareOfVoice,calculateBenchmarkVariation,formatCompetitionPercent,formatRankingValue,getBrandAliases,isMainBrand,normalizePlatformKey,normalizeCompetitorId} from '../../utils/competitionAnalytics'
 import './CompetenciaSection.css'
 export const PLATFORM_CONFIG={facebook:{label:'Facebook',icon:Facebook,accent:'#f48416'},instagram:{label:'Instagram',icon:Instagram,accent:'#f48416'},tiktok:{label:'TikTok',icon:Music2,accent:'#f48416'}}
 const metrics=COMPETITION_METRICS.filter(metric=>metric.key!=='seguidores')
@@ -31,8 +31,19 @@ export function CompetenciaSection({platform,allData=[],selectedMonth,brandId,br
  const participation=useMemo(()=>calculateShareOfVoice(currentRows,aliases),[currentRows,aliases])
  const metric=COMPETITION_METRICS.find(row=>row.key===selectedMetric)||COMPETITION_METRICS[3]
  const ranking=useMemo(()=>calculateRanking(platformRows,platform,selectedMonth,metric,aliases),[platformRows,platform,selectedMonth,metric,aliases])
- const months=[...new Set(platformRows.filter(row=>row.mes<=selectedMonth).map(row=>row.mes))]
- const hasHistory=months.length>=2
+ const historyRows=platformRows.filter(row=>row.mes<=selectedMonth)
+ const comparableProfiles=new Map()
+ for(const row of historyRows){
+  const name=normalizeCompetitorId(row.competidor)
+  if(!name)continue
+  for(const item of COMPETITION_METRICS){
+   if(!Number.isFinite(row[item.key]))continue
+   const key=JSON.stringify([name,item.key])
+   if(!comparableProfiles.has(key))comparableProfiles.set(key,new Set())
+   comparableProfiles.get(key).add(row.mes)
+  }
+ }
+ const hasHistory=[...comparableProfiles.values()].some(months=>months.size>=2)
  if(loading)return <div className="rounded-2xl skeleton h-96"/>
  if(!selectedMonth||!currentRows.length)return <div className="space-y-6"><PlatformSubnav platform={platform} accent={cfg.accent}/><SectionHeader icon={cfg.icon} title="Competencia" subtitle={cfg.label}/><EmptyState icon={Users} title="Sin datos de competencia" message="No hay datos para el periodo seleccionado."/></div>
  return <div className="competition-page">
@@ -45,7 +56,7 @@ export function CompetenciaSection({platform,allData=[],selectedMonth,brandId,br
    <p className="competition-method">Referencia: promedio de los registros disponibles de la marca y sus competidores en el trimestre anterior. Crecimiento: nuevos seguidores netos / comunidad al inicio del mes.</p>
   </section>
   <section className="competition-panel" aria-label="Ranking competitivo"><header className="competition-ranking-header"><div><h2>Ranking competitivo</h2><p>{ranking.brandPosition?`Pizza Deprizza ocupa el lugar #${ranking.brandPosition} de ${ranking.total} perfiles en ${metric.label.toLowerCase()}`:'Sin registro numérico de la marca para este indicador'}</p></div><label htmlFor={controlId}>Comparar<select id={controlId} value={selectedMetric} onChange={event=>setSelectedMetric(event.target.value)}>{COMPETITION_METRICS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</select></label></header>{ranking.ranking.length?<CompetitionRanking ranking={ranking.ranking} metric={metric}/>:<p>Sin valores disponibles para este indicador.</p>}</section>
-  <details className="competition-panel competition-disclosure" onToggle={event=>setHistoryOpen(event.currentTarget.open)}><summary><strong>Evolución y referencia histórica</strong><span>{hasHistory?`${months.length} meses disponibles`:'Sin datos históricos suficientes'}</span></summary>{hasHistory&&historyOpen?<CompetenciaHistory key={`${platform}-${selectedMonth}`} embedded platform={platform} allData={platformRows} currentMonth={selectedMonth} brandId={brandId||'pizza-deprizza'} brandConfig={brandConfig||{nombre:'Pizza Deprizza'}}/>:<p>La gráfica aparecerá cuando existan al menos dos meses para comparar en esta plataforma.</p>}</details>
+  <details className="competition-panel competition-disclosure" onToggle={event=>setHistoryOpen(event.currentTarget.open)}><summary><strong>Evolución y referencia histórica</strong><span>{hasHistory?'Consultar tendencia':'Sin datos históricos suficientes'}</span></summary>{hasHistory&&historyOpen?<CompetenciaHistory key={`${platform}-${selectedMonth}`} embedded platform={platform} allData={platformRows} currentMonth={selectedMonth} brandId={brandId||'pizza-deprizza'} brandConfig={brandConfig||{nombre:'Pizza Deprizza'}}/>:<p>La gráfica aparecerá cuando existan al menos dos meses para comparar en esta plataforma.</p>}</details>
   <details className="competition-panel competition-disclosure"><summary><strong>Ver detalle de los {participation.competitorsCount} perfiles</strong></summary><DataTable columns={[
    {key:'competidor',label:'Competidor',bold:true},
    {key:'seguidores',label:'Seguidores',align:'right',render:value=>formatRankingValue(value,{type:'number'})},

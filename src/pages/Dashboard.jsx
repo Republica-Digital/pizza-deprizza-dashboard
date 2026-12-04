@@ -1,7 +1,8 @@
+import '../dashboard.css'
 import { api } from '../components/editor/Auth'
 import { editorialRows } from '../utils/editorExport'
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { Routes, Route, useParams, useNavigate, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Sidebar } from '../components/layout/Sidebar'
 import { Header } from '../components/layout/Header'
 import { useSheetData } from '../hooks/useSheetData'
@@ -22,8 +23,13 @@ const brandThemes = {}
 
 export function Dashboard() {
   const marcaId = 'pizza-deprizza'
-  const navigate = useNavigate()
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.matchMedia('(max-width: 767px)').matches)
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)')
+    const sync = event => setSidebarCollapsed(event.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
   const [selectedMonth, setSelectedMonth] = useState(null)
   const [filterMode, setFilterMode] = useState('month') // 'month' | 'range'
   const [startDate, setStartDate] = useState(null)
@@ -166,12 +172,7 @@ export function Dashboard() {
 
   return (
     <InsightsProvider month={filterMode === 'month' ? effectiveMonth : null}>
-    <div data-insight-surface className="min-h-screen text-white" style={{ background: theme.bgBase }}>
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full blur-[120px] opacity-60" style={{ background: theme.ambient1 }} />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full blur-[120px] opacity-40" style={{ background: theme.ambient2 }} />
-      </div>
-
+    <div data-insight-surface className="dashboard-surface min-h-screen text-white">
       <div className="relative flex min-h-screen">
         <Sidebar
           marcaId={marcaId}
@@ -187,7 +188,7 @@ export function Dashboard() {
           presentationMode={presentationMode}
         />
 
-        <main className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'ml-20' : 'ml-[260px]'}`}>
+        <main className={`dashboard-main flex-1 min-w-0 transition-all duration-300 ${sidebarCollapsed ? 'ml-20' : 'ml-[260px]'}`}>
           <Header
             marcaId={marcaId}
             brandConfig={brandConfig}
@@ -227,7 +228,7 @@ export function Dashboard() {
             </div>
           )}
 
-          <div className="p-4 md:p-6 space-y-6">
+          <div className="dashboard-content p-4 md:p-6 space-y-6">
             <PageInsights key={effectiveMonth + window.location.pathname} />
             {!loading && availableMonths.length === 0 && <div className="notes-alert">El Sheet todavía no tiene registros. Puedes seleccionar un periodo para preparar sus hallazgos. <input aria-label="Periodo para preparar hallazgos" type="month" value={selectedMonth || ''} onChange={e=>setSelectedMonth(e.target.value)} /></div>}
             <Routes>
@@ -469,6 +470,7 @@ export function Dashboard() {
 
                   <Route path="sentiment" element={
                     <SentimentSection
+                      key={effectiveMonth}
                       data={filteredData.sentiment}
                       capturas={filteredData.sentimentCapturas}
                       observaciones={filteredData.observaciones?.filter(o => o.seccion === 'sentiment')}

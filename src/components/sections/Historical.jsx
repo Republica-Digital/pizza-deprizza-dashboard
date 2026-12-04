@@ -1,3 +1,4 @@
+import {hasComparableMonths,hasMetric} from '../../utils/metricAvailability.js'
 import { useMemo, useState } from 'react'
 import {
   Activity, ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Eye, Heart, LineChart, Target, Trophy, Users,
@@ -123,9 +124,13 @@ function buildInvestmentByMonth(campanas = [], googleAds = []) {
 }
 
 function FanpageHistory({ rows, platform, currentMonth, accent }) {
-  const metrics = getSocialMetricConfig(platform)
-  const [selected, setSelected] = useState([metrics[0].key])
+  const metrics = getSocialMetricConfig(platform).filter(metric=>hasComparableMonths(rows,[metric.key],currentMonth))
+  const [selection, setSelected] = useState([])
   const [scale, setScale] = useState('linear')
+
+  const available = selection.filter(key=>metrics.some(metric=>metric.key===key))
+  const selected = available.length ? available : metrics.slice(0,1).map(metric=>metric.key)
+  if(!metrics.length)return null
 
   const chartLines = metrics.filter(m => selected.includes(m.key)).map(m => ({
     key: m.key,
@@ -133,12 +138,12 @@ function FanpageHistory({ rows, platform, currentMonth, accent }) {
     color: m.color,
     format: m.format,
   }))
-  const chartData = rows.map(row => ({ mes: row.mes, ...Object.fromEntries(selected.map(key => [key, safeNumber(row[key])])) }))
+  const chartData = rows.map(row => ({ mes: row.mes, ...Object.fromEntries(selected.map(key => [key, row[key] ?? null])) }))
 
   const toggle = key => {
     if (key === '__all__') return setSelected(metrics.map(m => m.key))
     if (key === '__clear__') return setSelected([metrics[0].key])
-    setSelected(prev => prev.includes(key) ? (prev.length === 1 ? prev : prev.filter(k => k !== key)) : [...prev, key])
+    setSelected(selected.includes(key) ? (selected.length === 1 ? selected : selected.filter(k => k !== key)) : [...selected, key])
   }
 
   const primary = metrics.find(m => m.key === selected[0]) || metrics[0]
@@ -154,7 +159,7 @@ function FanpageHistory({ rows, platform, currentMonth, accent }) {
       <MetricSelector metrics={metrics} selected={selected} onToggle={toggle} accent={accent} />
       <ChartCard title={`${primary.label}${selected.length > 1 ? ' y otros KPIs' : ''}`} subtitle="Histórico mensual · etiquetas siempre visibles" allowLogScale={false} expandable>
         {({ expanded }) => (
-          <MultiMetricLineChart data={chartData} lines={chartLines} scale={scale} expanded={expanded} percentKeys={metrics.filter(m => m.format === 'percent').map(m => m.key)} />
+          <MultiMetricLineChart data={chartData} lines={chartLines} scale={scale} expanded={expanded} connectNulls={false} percentKeys={metrics.filter(m => m.format === 'percent').map(m => m.key)} />
         )}
       </ChartCard>
       <HighlightStrip rows={rows} selectedMetric={selected[0]} currentMonth={currentMonth} metricConfig={metrics} />
@@ -272,12 +277,17 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
     () => buildPaidMediaKPICatalog(campanas, platform, socialRows, currentMonth),
     [campanas, platform, socialRows, currentMonth]
   )
-  const { months, objectives, kpis } = catalog
+  const { months, objectives } = catalog
+  const kpis = useMemo(()=>catalog.kpis.filter(kpi=>Object.values(kpi.series).filter(hasMetric).length>=2),[catalog])
   const kpiById = useMemo(() => new Map(kpis.map(k => [k.id, k])), [kpis])
 
   const [quickMode, setQuickMode] = useState('resultados')
-  const [selected, setSelected] = useState(() => quickModeSelection(kpis, 'resultados'))
+  const [selected, setSelected] = useState([])
   const [scale, setScale] = useState('linear')
+
+  const modes = Object.entries(QUICK_MODES).filter(([key])=>key==='personalizado'||quickModeSelection(kpis,key).some(id=>kpiById.has(id)))
+  const activeMode = modes.some(([key])=>key===quickMode) ? quickMode : modes[0]?.[0]
+  const activeSelection = activeMode==='personalizado' ? selected : quickModeSelection(kpis,activeMode)
 
   const applyQuickMode = (mode) => {
     setQuickMode(mode)
@@ -286,7 +296,7 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
 
   const toggleKpi = (id) => {
     setQuickMode('personalizado')
-    setSelected(prev => prev.includes(id) ? prev.filter(k => k !== id) : [...prev, id])
+    setSelected(activeSelection.includes(id) ? activeSelection.filter(k => k !== id) : [...activeSelection, id])
   }
 
   const clearSelection = () => {
@@ -294,7 +304,7 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
     setSelected([])
   }
 
-  const selectedKpis = selected.map(id => kpiById.get(id)).filter(Boolean)
+  const selectedKpis = activeSelection.map(id => kpiById.get(id)).filter(Boolean)
 
   const chartData = useMemo(() => months.map(mes => {
     const row = { mes }
@@ -325,18 +335,18 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
         <ScaleToggle scale={scale} onChange={setScale} />
       </div>
 
-      {kpis.length <= 1 ? (
+      {kpis.length === 0 ? (
         <div className="glass-card rounded-2xl p-8 text-center text-white/40 text-sm">No hay campañas históricas para esta plataforma.</div>
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
-            {Object.entries(QUICK_MODES).map(([key, cfg]) => {
+            {modes.map(([key, cfg]) => {
               const Icon = cfg.icon
-              const active = quickMode === key
+              const active = activeMode === key
               return (
                 <button
                   key={key}
-                  onClick={() => key === 'personalizado' ? setQuickMode('personalizado') : applyQuickMode(key)}
+                  onClick={() => key === 'personalizado' ? (setSelected(activeSelection), setQuickMode(key)) : applyQuickMode(key)}
                   className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all flex items-center gap-1.5 ${active ? 'text-white' : 'text-white/45 hover:text-white'}`}
                   style={active ? { background: `${accent}1a`, borderColor: `${accent}66` } : { borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}
                 >
@@ -353,14 +363,14 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
 
           <div className="space-y-3">
             {totalInvestmentKpi && (
-              <KpiChipGroup title="General" kpis={[totalInvestmentKpi]} selected={selected} onToggle={toggleKpi} />
+              <KpiChipGroup title="General" kpis={[totalInvestmentKpi]} selected={activeSelection} onToggle={toggleKpi} />
             )}
             {objectives.map(obj => (
               <KpiChipGroup
                 key={obj.key}
                 title={obj.label}
                 kpis={perObjectiveKpis.filter(k => k.objectiveKey === obj.key)}
-                selected={selected}
+                selected={activeSelection}
                 onToggle={toggleKpi}
               />
             ))}
@@ -392,7 +402,7 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
 export function AccountHistoricalCarousel({ historical, campanas = [], selectedMonth, theme }) {
   const [index, setIndex] = useState(0)
   const [scale, setScale] = useState('linear')
-  const metrics = [
+  const metricOptions = [
     { key: 'seguidores', label: 'Seguidores', color: theme?.primary || '#60a5fa', format: 'number', icon: Users },
     { key: 'alcance', label: 'Alcance', color: '#22d3ee', format: 'number', icon: Eye },
     { key: 'interacciones', label: 'Interacciones', color: '#ec4899', format: 'number', icon: Heart },
@@ -404,14 +414,17 @@ export function AccountHistoricalCarousel({ historical, campanas = [], selectedM
     const base = buildAccountHistory({ facebook: historical?.facebook || [], instagram: historical?.instagram || [], tiktok: historical?.tiktok || [] }, 12, selectedMonth)
     const investmentByMonth = buildInvestmentByMonth(campanas, historical?.googleAds || [])
     return base.map(row => {
-      const inversion_total = investmentByMonth.get(row.mes) || 0
-      const cpm = row.alcance > 0 ? (inversion_total / row.alcance) * 1000 : null
+      const inversion_total = investmentByMonth.get(row.mes) ?? null
+      const cpm = row.alcance > 0 && inversion_total != null ? (inversion_total / row.alcance) * 1000 : null
       return { ...row, inversion_total, cpm }
     })
   }, [historical, campanas, selectedMonth])
-  const metric = metrics[index]
+  const metrics = metricOptions.filter(metric=>hasComparableMonths(rows,[metric.key],selectedMonth))
+  if(!metrics.length)return null
+  const activeIndex = Math.min(index,metrics.length-1)
+  const metric = metrics[activeIndex]
   const Icon = metric.icon
-  const chartData = rows.map(r => ({ mes: r.mes, [metric.key]: safeNumber(r[metric.key]) }))
+  const chartData = rows.map(r => ({ mes: r.mes, [metric.key]: r[metric.key] ?? null }))
   const highlight = getMetricHighlights(rows, metric.key, selectedMonth, metric.better || 'higher')
   return (
     <ChartCard title="Histórico de performance de la cuenta" subtitle="Un KPI a la vez · acumulado de Facebook + Instagram + TikTok" allowLogScale={false}>
@@ -419,21 +432,20 @@ export function AccountHistoricalCarousel({ historical, campanas = [], selectedM
         <div>
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <button onClick={() => setIndex((index - 1 + metrics.length) % metrics.length)} className="p-2 rounded-xl border border-white/10 bg-white/5 text-white/50 hover:text-white" title="KPI anterior"><ChevronLeft className="w-4 h-4" /></button>
+              <button onClick={() => setIndex((activeIndex - 1 + metrics.length) % metrics.length)} className="p-2 rounded-xl border border-white/10 bg-white/5 text-white/50 hover:text-white" title="KPI anterior"><ChevronLeft className="w-4 h-4" /></button>
               {metrics.map((m, i) => (
-                <button key={m.key} onClick={() => setIndex(i)} className={`px-3 py-2 rounded-xl text-xs font-semibold border transition ${index === i ? 'text-white' : 'text-white/45 hover:text-white'}`} style={index === i ? { background: `${m.color}18`, borderColor: `${m.color}66` } : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}>
+                <button key={m.key} onClick={() => setIndex(i)} className={`px-3 py-2 rounded-xl text-xs font-semibold border transition ${activeIndex === i ? 'text-white' : 'text-white/45 hover:text-white'}`} style={activeIndex === i ? { background: `${m.color}18`, borderColor: `${m.color}66` } : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}>
                   {m.label}
                 </button>
               ))}
-              <button onClick={() => setIndex((index + 1) % metrics.length)} className="p-2 rounded-xl border border-white/10 bg-white/5 text-white/50 hover:text-white" title="Siguiente KPI"><ChevronRight className="w-4 h-4" /></button>
+              <button onClick={() => setIndex((activeIndex + 1) % metrics.length)} className="p-2 rounded-xl border border-white/10 bg-white/5 text-white/50 hover:text-white" title="Siguiente KPI"><ChevronRight className="w-4 h-4" /></button>
             </div>
             <ScaleToggle scale={scale} onChange={setScale} />
           </div>
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-white"><Icon className="w-4 h-4" style={{ color: metric.color }} /> {metric.label}</div>
-            {highlight && <span className="text-[11px] text-white/40">Mejor mes: <strong className="text-white/75">{formatMonthShort(highlight.bestMonth)}</strong></span>}
           </div>
-          <MultiMetricLineChart data={chartData} lines={[{ key: metric.key, name: metric.label, color: metric.color, format: metric.format }]} scale={scale} expanded={expanded} percentKeys={metric.format === 'percent' ? [metric.key] : []} />
+          <MultiMetricLineChart data={chartData} lines={[{ key: metric.key, name: metric.label, color: metric.color, format: metric.format }]} scale={scale} expanded={expanded} connectNulls={false} percentKeys={metric.format === 'percent' ? [metric.key] : []} />
           {highlight && (
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-white/45">
               <span>Mejor mes: <strong className="text-white">{formatMonthShort(highlight.bestMonth)}</strong> · {formatHistoricalMetric(highlight.bestValue, metric.format)}</span>
@@ -451,6 +463,9 @@ export function PlatformHistory({ platform, historical = [], campanas = [], curr
   const marcaId = 'pizza-deprizza'
   const rows = useMemo(() => buildPlatformHistory(historical, platform, 12, currentMonth), [historical, platform, currentMonth])
   const cfg = getSocialMetricConfig(platform)
+  const showSocial = hasComparableMonths(rows,cfg.map(metric=>metric.key),currentMonth)
+  const paidCatalog = useMemo(()=>buildPaidMediaKPICatalog(campanas,platform,rows,currentMonth),[campanas,platform,rows,currentMonth])
+  const showPaid = paidCatalog.kpis.some(kpi=>Object.values(kpi.series).filter(hasMetric).length>=2)
   const label = platform === 'instagram' ? 'Instagram' : platform === 'tiktok' ? 'TikTok' : 'Facebook'
   const accent = cfg[0]?.color || theme?.primary || '#6366f1'
 
@@ -468,21 +483,10 @@ export function PlatformHistory({ platform, historical = [], campanas = [], curr
         }
       />
 
-      <div className="glass-card rounded-2xl p-5 border border-white/10 bg-white/[0.02]">
-        <div className="flex items-center gap-2 mb-4">
-          <BarChart3 className="w-4 h-4" style={{ color: accent }} />
-          <span className="text-sm font-semibold text-white">Rendimiento de fanpage</span>
-        </div>
-        <FanpageHistory rows={rows} platform={platform} currentMonth={currentMonth} accent={accent} />
-      </div>
+      {showSocial && <FanpageHistory rows={rows} platform={platform} currentMonth={currentMonth} accent={accent} />}
+      {showPaid && <PaidMediaHistory key={currentMonth} campanas={campanas} platform={platform} currentMonth={currentMonth} accent={accent} socialRows={rows} />}
+      {!showSocial && !showPaid && <EmptyState icon={LineChart} title="Sin meses comparables" message="El histórico aparece cuando un indicador tiene datos en al menos dos meses." />}
 
-      <div className="glass-card rounded-2xl p-5 border border-white/10 bg-white/[0.02]">
-        <div className="flex items-center gap-2 mb-4">
-          <Target className="w-4 h-4" style={{ color: '#f59e0b' }} />
-          <span className="text-sm font-semibold text-white">Paid Media</span>
-        </div>
-        <PaidMediaHistory campanas={campanas} platform={platform} currentMonth={currentMonth} accent={accent} socialRows={rows} />
-      </div>
     </div>
   )
 }
@@ -545,7 +549,7 @@ function CompetitionMetricPanel({ metricConfig, competitors, series, defaultSele
       ) : (
         <ChartCard title={metricConfig.label} subtitle={`Histórico mensual · ${label}`} allowLogScale={false}>
           {({ expanded }) => (
-            <MultiMetricLineChart data={series} lines={lines} scale={scale} expanded={expanded} percentKeys={percentKeys} connectNulls={false} />
+            <MultiMetricLineChart data={series} lines={lines} scale={scale} expanded={expanded} connectNulls={false} percentKeys={percentKeys} />
           )}
         </ChartCard>
       )}

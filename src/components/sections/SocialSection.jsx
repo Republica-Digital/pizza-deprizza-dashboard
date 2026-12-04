@@ -1,3 +1,5 @@
+import {hasMetric} from '../../utils/metricAvailability.js'
+import {hasPlatformHistory} from '../../utils/availableDashboardHistory.js'
 import {PaidMediaExplorer} from '../ui/PaidMediaExplorer'
 import { Facebook, Instagram, Users, Eye, Heart, TrendingUp, Megaphone, LineChart } from 'lucide-react'
 import { KPICard, KPICardSkeleton } from '../ui/KPICard'
@@ -56,7 +58,7 @@ export function SocialSection({
     )
   }
 
-  const engagement = (Math.floor(safeNumber(data.engagement_rate) * 10000) / 100).toFixed(2)
+  const engagement = (Math.floor(safeNumber(data.engagement_rate, NaN) * 10000) / 100).toFixed(2)
 
   // Previous month data for variation badges
   const pm = prevMonth(data?.mes)
@@ -69,17 +71,17 @@ export function SocialSection({
 
 
   const primaryKpis = [
-    { key: 'seguidores',    title: 'Seguidores',    value: safeNumber(data.seguidores),    icon: Users,      accent: cfg.accent, variation: pctChange(data.seguidores, prevData?.seguidores), variationYear: pctChange(data.seguidores, yearData?.seguidores) },
-    { key: 'alcance',       title: 'Alcance',       value: safeNumber(data.alcance),       icon: Eye,        accent: '#22d3ee',  variation: pctChange(data.alcance, prevData?.alcance), variationYear: pctChange(data.alcance, yearData?.alcance) },
-    { key: 'interacciones', title: 'Interacciones', value: safeNumber(data.interacciones), icon: Heart,      accent: '#ec4899',  variation: pctChange(data.interacciones, prevData?.interacciones), variationYear: pctChange(data.interacciones, yearData?.interacciones) },
-    { key: 'engagement',    title: 'Engagement',    value: engagement,                     icon: TrendingUp, accent: '#22c55e', suffix: '%', fmt: v => v, variation: pctChange(parseFloat(engagement), prevEngagement), variationYear: pctChange(parseFloat(engagement), yearEngagement) },
+    { key: 'seguidores',    title: 'Seguidores',    value: data.seguidores,    icon: Users,      accent: cfg.accent, variation: pctChange(data.seguidores, prevData?.seguidores), variationYear: pctChange(data.seguidores, yearData?.seguidores) },
+    { key: 'alcance',       title: 'Alcance',       value: data.alcance,       icon: Eye,        accent: '#22d3ee',  variation: pctChange(data.alcance, prevData?.alcance), variationYear: pctChange(data.alcance, yearData?.alcance) },
+    { key: 'interacciones', title: 'Interacciones', value: data.interacciones, icon: Heart,      accent: '#ec4899',  variation: pctChange(data.interacciones, prevData?.interacciones), variationYear: pctChange(data.interacciones, yearData?.interacciones) },
+    { key: 'engagement',    title: 'Engagement',    value: hasMetric(data.engagement_rate) ? engagement : null,                     icon: TrendingUp, accent: '#22c55e', suffix: '%', fmt: v => v, variation: pctChange(parseFloat(engagement), prevEngagement), variationYear: pctChange(parseFloat(engagement), yearEngagement) },
   ]
 
   const secondaryKpis = [
-    { key: 'nuevos_seguidores', title: 'Nuevos Seguidores', value: safeNumber(data.nuevos_seguidores), icon: Users,     accent: cfg.accent },
-    { key: 'publicaciones',     title: 'Publicaciones',     value: safeNumber(data.publicaciones),     icon: Megaphone, accent: '#a78bfa' },
-    { key: 'impresiones',       title: 'Impresiones',       value: safeNumber(data.impresiones),       icon: Eye,       accent: '#22d3ee' },
-  ].filter(k => k.value > 0)
+    { key: 'nuevos_seguidores', title: 'Nuevos Seguidores', value: data.nuevos_seguidores, icon: Users,     accent: cfg.accent },
+    { key: 'publicaciones',     title: 'Publicaciones',     value: data.publicaciones,     icon: Megaphone, accent: '#a78bfa' },
+    { key: 'impresiones',       title: 'Impresiones',       value: data.impresiones,       icon: Eye,       accent: '#22d3ee' },
+  ].filter(k => hasMetric(k.value))
 
   return (
     <div className="space-y-6">
@@ -114,22 +116,12 @@ export function SocialSection({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-4 flex-wrap rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${cfg.accent}18`, border: `1px solid ${cfg.accent}30` }}>
-            <LineChart className="w-4 h-4" style={{ color: cfg.accent }} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-white">¿Quieres analizar el histórico?</p>
-            <p className="text-xs text-white/45">Consulta fanpage y Paid Media por mes, con selección de KPIs.</p>
-          </div>
-        </div>
-        <button
-          onClick={() => navigate(`/dashboard/${marcaId}/${platform}/historico`)}
-          className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white border transition hover:scale-[1.01]"
-          style={{ background: `${cfg.accent}18`, borderColor: `${cfg.accent}55` }}
-        >Ver histórico →</button>
-      </div>
+      {hasPlatformHistory(historical, allCampanas, platform, data.mes) && (
+        <button type="button" className="dashboard-history-link"
+          onClick={() => navigate(`/dashboard/${marcaId}/${platform}/historico`)}>
+          <LineChart size={16} /> Ver histórico
+        </button>
+      )}
     </div>
   )
 }

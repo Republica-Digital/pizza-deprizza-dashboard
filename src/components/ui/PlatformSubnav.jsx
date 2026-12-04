@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 
-export function PlatformSubnav({ platform, accent = '#a78bfa' }) {
+export function PlatformSubnav({ platform }) {
   const marcaId = 'pizza-deprizza'
 
   const items = [
@@ -11,7 +11,7 @@ export function PlatformSubnav({ platform, accent = '#a78bfa' }) {
   ]
 
   return (
-    <div className="flex items-center gap-1 p-1 rounded-xl border border-white/10 bg-white/[0.025] w-fit">
+    <div className="dashboard-platform-nav flex items-center gap-1 p-1 rounded-xl border border-white/10 bg-white/[0.025] w-fit">
       {items.map(item => (
         <NavLink
           key={item.to}
@@ -22,10 +22,7 @@ export function PlatformSubnav({ platform, accent = '#a78bfa' }) {
               isActive ? 'text-white shadow-sm' : 'text-white/45 hover:text-white/80 hover:bg-white/5'
             }`
           }
-          style={({ isActive }) => isActive ? {
-            background: `${accent}18`,
-            border: `1px solid ${accent}45`,
-          } : { border: '1px solid transparent' }}
+
         >
           {item.label}
         </NavLink>

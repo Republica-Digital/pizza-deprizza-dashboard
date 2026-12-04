@@ -20,17 +20,17 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
 
   // Color of needle based on score
   const needleColor =
-    score >= 30 ? '#22c55e'
-    : score <= -30 ? '#ef4444'
-    : '#facc15'
+    score >= 30 ? '#82ba97'
+    : score <= -30 ? '#ce8585'
+    : '#c8ad73'
 
   // Verdict label
   const verdict =
-    score >= 50 ? { label: 'Excelente', color: '#22c55e' }
-    : score >= 20 ? { label: 'Positivo', color: '#86efac' }
-    : score >= -20 ? { label: 'Neutral', color: '#facc15' }
-    : score >= -50 ? { label: 'Negativo', color: '#fca5a5' }
-    : { label: 'Crítico', color: '#ef4444' }
+    score >= 50 ? { label: 'Excelente', color: '#82ba97' }
+    : score >= 20 ? { label: 'Positivo', color: '#98c9a6' }
+    : score >= -20 ? { label: 'Neutral', color: '#c8ad73' }
+    : score >= -50 ? { label: 'Negativo', color: '#dfa8a8' }
+    : { label: 'Crítico', color: '#ce8585' }
 
   // SVG dimensions
   const W = 280, H = 170
@@ -42,9 +42,9 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
       <svg viewBox={`0 0 ${W} ${H}`} className={`w-full ${compact ? 'max-w-[190px]' : 'max-w-[300px]'}`}>
         <defs>
           <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ef4444" />
-            <stop offset="50%" stopColor="#facc15" />
-            <stop offset="100%" stopColor="#22c55e" />
+            <stop offset="0%" stopColor="#ce8585" />
+            <stop offset="50%" stopColor="#c8ad73" />
+            <stop offset="100%" stopColor="#82ba97" />
           </linearGradient>
           <filter id="needle-glow">
             <feGaussianBlur stdDeviation="2.5" result="b" />
@@ -97,9 +97,8 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
             stroke={needleColor}
             strokeWidth="3"
             strokeLinecap="round"
-            filter="url(#needle-glow)"
           />
-          <circle cx={cx} cy={cy} r="9" fill={needleColor} filter="url(#needle-glow)" />
+          <circle cx={cx} cy={cy} r="9" fill={needleColor} />
           <circle cx={cx} cy={cy} r="4" fill="#0a0a0a" />
         </motion.g>
       </svg>
@@ -127,9 +126,9 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
 
       {/* Breakdown */}
       <div className={`${compact ? 'mt-3 gap-2' : 'mt-6 gap-3'} grid grid-cols-3 w-full`}>
-        <SentimentChip label="Positivo" value={pos} color="#22c55e" animValue={animPos} compact={compact} />
-        <SentimentChip label="Neutro" value={neutro} color="#facc15" compact={compact} />
-        <SentimentChip label="Negativo" value={neg} color="#ef4444" compact={compact} />
+        <SentimentChip label="Positivo" value={pos} color="#82ba97" animValue={animPos} compact={compact} />
+        <SentimentChip label="Neutro" value={neutro} color="#c8ad73" compact={compact} />
+        <SentimentChip label="Negativo" value={neg} color="#ce8585" compact={compact} />
       </div>
     </div>
   )
