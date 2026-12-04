@@ -80,7 +80,34 @@ by projected results and labeled `CPR objetivo · Sheet`; when all projection CP
 are not supplied, the calculated target uses budget / projected results. A rate
 or frequency is shown only with complete actual impression denominators.
 
-## Verification
+## Metric presentation and comparisons
+
+Each metric uses a large actual value, smaller goal beneath it, a soft target
+variance badge to the right and optional text-only monthly/yearly comparisons.
+Platform investment uses the same component. The redundant `Presupuesto exacto`
+label is omitted. Count references and monetary budgets retain exact displayed
+precision rather than rounded thousands/whole pesos.
+
+Percentage changes are `(actual / reference - 1) * 100`, retaining the arithmetic
+sign. Missing values and nonzero actuals against a zero baseline have no percent
+badge. A reported zero against a positive reference is -100%.
+
+- Results/rates: positive is green; deficits up to 5% orange, larger deficits red.
+- Investment vs budget: exact is neutral; either underspend or overspend is
+  yellow up to 5%, orange up to 15%, then red.
+- Cost: higher is yellow up to 5%, orange up to 15%, then red; lower is yellow up
+  to 5%, lime up to 15%, then green. Frequency comparisons remain neutral.
+- Historical investment changes remain neutral and explicitly say investment,
+  rather than implying a comparison of monthly budgets. Other historical changes
+  use subtle text/arrow color, without filled badges.
+
+Historical detail is calculated from the previous objective's actual rows with
+the same selected type/plaza constraints in either grouping order. No missing
+previous month is replaced by a more distant month. Interaction rates are labeled
+ETR; other available result/impression rates use RTR. Target rates use projected
+impression weights, with identical-rate fallback only if denominators are absent.
+
+## Automated checks
 
 `npm test` includes reordered headers, all four platforms, month isolation,
 projection-only and actual-only efforts, both grouping orders, unary levels,

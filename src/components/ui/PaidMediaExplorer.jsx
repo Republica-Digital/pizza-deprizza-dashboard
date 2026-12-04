@@ -1,33 +1,29 @@
 import {useId, useMemo, useState} from 'react'
 import {buildPaidMediaModel, buildPaidBreakdown, paidCostLabel} from '../../utils/paidMediaHierarchy.js'
-import {formatCurrency, formatNumber, prevMonth, pctChange} from '../../utils/format.js'
-import {VariationBadge} from './KPICard'
+import {formatNumber, prevMonth} from '../../utils/format.js'
+import {PaidMetricRow} from './PaidMetricRows'
+import {previousScope} from '../../utils/paidMetricComparisons.js'
 import {PaidComparisonChart,paidChartValue} from './PaidComparisonChart'
 import {paidNavigation} from '../../utils/paidMediaNavigation.js'
 import './PaidMediaExplorer.css'
 
-const money = value => value == null ? '—' : formatCurrency(value)
+const money = value => value == null ? '—' : paidChartValue(value,'spend')
 const number = value => value == null ? '—' : formatNumber(value)
 const percent = value => value == null ? '—' : `${value.toLocaleString('es-MX',{maximumFractionDigits:1})}%`
 const decimal = value => value == null ? '—' : value.toLocaleString('es-MX',{maximumFractionDigits:2})
+const count = value => value == null ? '—' : value.toLocaleString('es-MX',{maximumFractionDigits:0})
 
-function Metrics({totals, objective, compact = false, previous, year, omitFinance = false}) {
-  const entries = [
-    ['Resultado',number(totals.result),'result'],
-    ['Proyección',number(totals.target),'target'],
-    ['Cumplimiento',percent(totals.fulfillment),'fulfillment'],
-    ...(!omitFinance ? [['Inversión',money(totals.spend),'spend'],['Presupuesto',money(totals.budget),'budget']] : []),
-    [paidCostLabel(objective),totals.cost==null?'—':paidChartValue(totals.cost,'cost'),'cost'],
+function Metrics({totals, objective, previous, year, omitFinance = false}) {
+  const rateLabel=String(objective).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes('interac')?'ETR':'RTR'
+  const cost=value=>value==null?'—':paidChartValue(value,'cost')
+  const entries=[
+    {key:'result',label:'Resultado',target:totals.target,referenceLabel:'Proyección',comparisonLabel:'vs proyección',format:count},
+    ...(!omitFinance?[{key:'spend',label:'Inversión',target:totals.budget,referenceLabel:'Presupuesto',comparisonLabel:'vs presupuesto',kind:'budget',format:money}]:[]),
+    {key:'cost',label:paidCostLabel(objective),target:totals.targetCost,referenceLabel:'CPR objetivo',comparisonLabel:'vs CPR objetivo',kind:'lower',format:cost},
   ]
-  if (!compact && totals.targetCost != null) entries.push([totals.targetCostSource==='sheet'?'CPR objetivo · Sheet':'Costo proyectado',paidChartValue(totals.targetCost,'cost'),'targetCost'])
-  if (!compact && totals.rate != null) entries.push(['Resultado / impresiones',percent(totals.rate),'rate'])
-  if (!compact && totals.frequency != null) entries.push(['Frecuencia',decimal(totals.frequency),'frequency'])
-  return <dl className={`paid-metrics ${compact?'paid-metrics-compact':''}`}>
-    {entries.map(([label,value,key])=><div key={key}><dt>{label}</dt><dd>{value}</dd>{!compact && ['result','spend','cost'].includes(key) && <div className="paid-variations">
-      {totals[key]!=null && previous?.[key]>0 && <VariationBadge value={pctChange(totals[key],previous[key])} kind="ma" lowerIsBetter={key==='cost'}/>}
-      {totals[key]!=null && year?.[key]>0 && <VariationBadge value={pctChange(totals[key],year[key])} kind="aa" lowerIsBetter={key==='cost'}/>}
-    </div>}</div>)}
-  </dl>
+  if(totals.rate!=null||totals.targetRate!=null)entries.push({key:'rate',label:rateLabel,target:totals.targetRate,referenceLabel:`${rateLabel} objetivo`,comparisonLabel:`vs ${rateLabel} objetivo`,format:percent})
+  if(totals.frequency!=null)entries.push({key:'frequency',label:'Frecuencia',kind:'neutral',format:decimal})
+  return <dl className="paid-kpi-rows">{entries.map(({key,...entry})=><PaidMetricRow key={key} {...entry} value={totals[key]} previous={previous?.[key]} year={year?.[key]}/>)}</dl>
 }
 
 function CampaignList({campaigns, objective}) {
@@ -60,7 +56,7 @@ function BreakdownNavigator({nodes,objective,platform,metric,onMetricChange,prev
     <div className="paid-detail-chart">
       <section className="paid-selected-detail" aria-label="Datos de la selección" data-insight-anchor={`paid-${platform}-${view.path}`}>
         <header><p className="paid-breadcrumb">{view.breadcrumbs.join(' / ')}</p><h4>{general?'Total del objetivo':view.current.label}</h4>{view.current.context?.length>0&&<p className="paid-muted">{view.current.context.join(' · ')}</p>}</header>
-        <div aria-live="polite"><Metrics totals={view.current} objective={objective.label} previous={general?previous:null} year={general?year:null} omitFinance={general&&onlyObjective}/></div>
+        <div aria-live="polite"><Metrics totals={view.current} objective={objective.label} previous={previousScope(previous,view.primary,view.secondary)} year={previousScope(year,view.primary,view.secondary)} omitFinance={general&&onlyObjective}/></div>
         <CampaignList key={view.path} campaigns={view.current.campaigns} objective={objective.label}/>
       </section>
       <PaidComparisonChart key={view.chartNodes.map(node=>node.key).join('|')} nodes={view.chartNodes} selectedKey={view.chartKey} onSelect={selectChart} metric={metric} onMetricChange={onMetricChange} objective={objective.label} scope={view.scope} controlId={`paid-chart-${platform}-${controlId}`}/>
@@ -98,9 +94,8 @@ export function PaidMediaExplorer({platform, month, campaigns = [], projections 
   if (!objective) return <div className="paid-explorer paid-empty" role="status"><h3>Sin pauta registrada para este periodo</h3><p>Las campañas y proyecciones de la plataforma aparecerán aquí cuando se agreguen al Sheet.</p></div>
   return <div className="paid-explorer">
     <div className="paid-investment-row"><section className="paid-investment" data-insight-anchor={`paid-${platform}-investment`}>
-      <p className="paid-eyebrow">Paid Media · Total de la plataforma</p><h2>Inversión total</h2><strong>{money(model.spend)}</strong>
-      <div className="paid-budget"><span>Presupuesto <b>{money(model.budget)}</b></span><span>Ejercido <b>{percent(model.budgetUse)}</b></span></div>
-      <div className="paid-variations">{model.spend!=null && prior.spend>0 && <VariationBadge value={pctChange(model.spend,prior.spend)} kind="ma"/>}{model.spend!=null && year.spend>0 && <VariationBadge value={pctChange(model.spend,year.spend)} kind="aa"/>}</div>
+      <p className="paid-eyebrow">Paid Media · Total de la plataforma</p>
+      <dl className="paid-kpi-rows paid-platform-kpi"><PaidMetricRow label="Inversión total" value={model.spend} target={model.budget} referenceLabel="Presupuesto" comparisonLabel="vs presupuesto" kind="budget" format={money} previous={prior.spend} year={year.spend}/></dl>
     </section>{executive}</div>
     {model.objectives.length>1 && <div className="paid-objective-picker"><p className="paid-eyebrow">Consultar resultados por objetivo</p><div className="paid-objective-buttons" role="group" aria-label="Seleccionar objetivo">{model.objectives.map(item=><button key={item.key} type="button" aria-pressed={objective.key===item.key} onClick={()=>setSelected(item.key)}><span>{item.label}</span></button>)}</div></div>}
     <ObjectiveExplorer key={`${platform}-${month}-${objective.key}`} objective={objective} platform={platform} onlyObjective={model.objectives.length===1} previous={prior.objectives.find(item=>item.key===objective.key)} year={year.objectives.find(item=>item.key===objective.key)}/>

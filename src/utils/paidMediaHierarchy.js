@@ -41,13 +41,19 @@ export function paidTotals(campaigns = [], projections = [], objective = '') {
   const targetCost = hasSheetCost
     ? projections.reduce((total,row)=>total+safeNumber(row.cpr_meta)*safeNumber(row.proyeccion ?? row.meta),0)/target
     : budget != null && target>0 ? budget/target*multiplier : null
+  const rates=projections.filter(row=>present(row.rtr))
+  const completeRates=rates.length>0&&rates.length===projections.length
+  const targetImpressions=completeRates&&rates.every(row=>present(row.impresiones))?sum(rates,'impresiones'):0
+  const targetRate=completeRates ? targetImpressions>0
+    ? rates.reduce((total,row)=>total+safeNumber(row.rtr)*safeNumber(row.impresiones),0)/targetImpressions
+    : rates.every(row=>safeNumber(row.rtr)===safeNumber(rates[0].rtr))?safeNumber(rates[0].rtr):null : null
   return {
     result, spend, target, budget,
     fulfillment: result != null && target > 0 ? result / target * 100 : null,
     budgetUse: spend != null && budget > 0 ? spend / budget * 100 : null,
     cost: spend != null && result > 0 ? spend / result * multiplier : null,
-    targetCost, targetCostSource:hasSheetCost?'sheet':'calculated',
-    rate: multiplier === 1 && result != null && impressions > 0 ? result / impressions * 100 : null,
+    targetCost, targetCostSource:hasSheetCost?'sheet':'calculated',targetRate,
+    rate: result != null && impressions > 0 ? result / impressions * 100 : null,
     frequency: multiplier === 1000 && result > 0 && impressions != null ? impressions / result : null,
     campaigns, projections,
   }

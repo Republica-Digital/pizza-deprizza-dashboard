@@ -64,6 +64,25 @@
 .paid-chart-pagination button{padding:8px 10px;border:1px solid #ffffff20;border-radius:7px;color:#fff}
 .paid-chart-pagination button:disabled{opacity:.35;cursor:default}
 .paid-explorer select:focus-visible{outline:2px solid var(--paid-accent);outline-offset:3px}
+.paid-kpi-rows{margin:0;display:flex;flex-direction:column;min-width:0}
+.paid-kpi-row{padding:17px 0;border-top:1px solid #ffffff0e;min-width:0}
+.paid-kpi-row:first-child{padding-top:0;border-top:0}
+.paid-kpi-row:last-child{padding-bottom:0}
+.paid-kpi-row>dt{color:#c9c0b8;font-size:12px;margin-bottom:8px;font-weight:500}
+.paid-kpi-row>dd{margin:0}
+.paid-kpi-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.paid-kpi-value{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#fff}
+.paid-kpi-comparison{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-left:auto}
+.paid-kpi-comparison>b{font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;background:color-mix(in srgb,currentColor 10%,transparent);font-variant-numeric:tabular-nums}
+.paid-kpi-comparison>span{font-size:11px;color:#bdb4ac}
+.paid-kpi-reference{font-size:12px;color:#bdb4ac;line-height:1.5;margin-top:8px!important}
+.paid-kpi-reference>strong{font-size:12px;color:#ded7d0;font-weight:500;font-variant-numeric:tabular-nums;margin-left:4px}
+.paid-kpi-history{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;color:#a99f96;margin-top:9px!important;line-height:1.5}
+.paid-kpi-history>b{font-size:11px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.85}
+.paid-tone-green{color:#83bc97}.paid-tone-lime{color:#b5c58a}.paid-tone-yellow{color:#d5c38b}.paid-tone-orange{color:#d6a078}.paid-tone-red{color:#dc9e9e}.paid-tone-neutral{color:#bcb8b4}
+.paid-platform-kpi{margin-top:14px}
+.paid-platform-kpi .paid-kpi-value{font-size:36px}
+@media(max-width:380px){.paid-kpi-value{font-size:26px}.paid-platform-kpi .paid-kpi-value{font-size:30px}.paid-kpi-hero{gap:8px}.paid-kpi-comparison>b{font-size:11px}}
 @container(max-width:760px){.paid-detail-chart{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){.paid-detail-chart{grid-template-columns:minmax(0,1fr)}}
 @media(pointer:coarse){.paid-selection-tabs button,.paid-chart-pagination button{min-height:44px}.paid-chart-header select{font-size:16px;min-height:44px}}
