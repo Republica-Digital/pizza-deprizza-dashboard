@@ -66,7 +66,7 @@ remains global.
   The metric selector remains beside the chart and persists when regrouping.
   Changing objective or period resets the metric to results.
 - Charts never combine objectives. Missing data remains null; reported zeros
-  remain zero. Up to ten categories fit a chart page; all pages use the same
+  remain zero. Up to nine categories fit a chart page (six or three in narrower containers); all pages use the same
   scale for the current comparison. Labels, tooltips, tags and breadcrumbs make
   the scope explicit. Clicking a bar selects its category, like the matching tag.
 - Cost values retain cents and small unit-cost precision in both panels and
@@ -113,3 +113,7 @@ impression weights, with identical-rate fallback only if denominators are absent
 projection-only and actual-only efforts, both grouping orders, unary levels,
 mixed joint/territorial audiences, missing and zero values, weighted costs,
 projection matching and server rendering of the production component.
+
+Paid comparisons use grouped vertical columns, full multiline category labels at
+13–14px, and a taller plotting region that grows with its panel. Pagination adapts
+to the measured plot-container width; all pages preserve the same numeric scale.

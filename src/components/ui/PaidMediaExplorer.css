@@ -36,7 +36,7 @@
 .paid-selection-tabs button{padding:9px 13px;min-height:40px;border:1px solid #ffffff20;border-radius:9px;color:#c9c0b8;font-size:12px;background:#191715;max-width:100%;overflow-wrap:anywhere}
 .paid-selection-tabs button:hover{background:#ffffff08;color:#fff}
 .paid-selection-tabs button[aria-pressed=true]{border-color:var(--paid-accent);background:#f4841620;color:#fff}
-.paid-detail-chart{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(320px,1.3fr);gap:18px;align-items:stretch;min-width:0}
+.paid-detail-chart{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(320px,1.43fr);gap:18px;align-items:stretch;min-width:0}
 .paid-selected-detail,.paid-comparison{padding:20px;background:#191715;border:1px solid #ffffff12;border-radius:14px;min-width:0}
 .paid-selected-detail{display:flex;flex-direction:column;gap:18px}
 .paid-selected-detail>header h4{font-size:19px;margin:8px 0 4px}
@@ -54,7 +54,9 @@
 .paid-chart-legend span{display:flex;align-items:center;gap:7px}
 .paid-chart-legend i{display:block;width:10px;height:10px;background:#f48416;border-radius:2px}
 .paid-chart-legend i.paid-goal-swatch{background:#6e655e}
-.paid-chart-canvas{width:100%;min-width:0}
+.paid-comparison{display:flex;flex-direction:column;min-height:520px}
+.paid-chart-canvas{width:100%;min-width:0;position:relative;flex:1;min-height:380px}
+.paid-chart-canvas>.recharts-responsive-container{position:absolute!important;inset:0}
 .paid-chart-tooltip{padding:12px 14px;background:#24201c;border:1px solid #ffffff20;border-radius:10px;max-width:280px;font-size:12px;box-shadow:0 8px 24px #0006}
 .paid-chart-tooltip strong{display:block;overflow-wrap:anywhere;color:#fff}
 .paid-chart-tooltip p{display:flex;justify-content:space-between;gap:18px;margin:8px 0 0;color:#d0c6bd}
