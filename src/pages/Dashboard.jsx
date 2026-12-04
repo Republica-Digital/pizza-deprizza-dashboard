@@ -310,6 +310,7 @@ export function Dashboard() {
               <Route path="facebook/paid-media" element={
                 <SocialPaidMediaSection
                   platform="facebook"
+                  month={effectiveMonth}
                   data={filteredData.facebook}
                   campanas={filteredData.campanas}
                   allCampanas={data.campanas || []}
@@ -331,6 +332,7 @@ export function Dashboard() {
               <Route path="instagram/paid-media" element={
                 <SocialPaidMediaSection
                   platform="instagram"
+                  month={effectiveMonth}
                   data={filteredData.instagram}
                   campanas={filteredData.campanas}
                   allCampanas={data.campanas || []}
@@ -351,6 +353,7 @@ export function Dashboard() {
 
               <Route path="tiktok/paid-media" element={
                 <TikTokPaidMediaSection
+                  month={effectiveMonth}
                   data={filteredData.tiktok}
                   campanas={filteredData.campanas}
                   allCampanas={data.campanas || []}

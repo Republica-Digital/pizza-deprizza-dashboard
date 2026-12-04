@@ -2,6 +2,7 @@ import {safeNumber,formatMonthLong,formatMonthShort} from './format.js'
 import {getCampaignPlatform,tipoCampanaToBucket,normalizeMetricKey,buildCampaignPerformance} from './campaigns.js'
 import {findingCards} from './findingCards.js'
 import {recommendationGroups} from './recommendationGroups.js'
+import {paidObjectiveKey,paidPlace} from './paidMediaHierarchy.js'
 
 export const REPORT_PLATFORMS={facebook:'Facebook',instagram:'Instagram',meta:'Meta · Campañas híbridas',tiktok:'TikTok'}
 const n=value=>safeNumber(value)
@@ -10,12 +11,11 @@ export const reportCurrency=value=>value==null?'-':n(value).toLocaleString('es-M
 export const reportPercent=value=>value==null?'-':`${n(value).toLocaleString('es-MX',{maximumFractionDigits:2})}%`
 
 export function campaignsForProjection(row,campaigns=[]) {
- const keys=[row.objetivo,row.metrica].map(normalizeMetricKey).filter(Boolean)
  return campaigns.filter(c=>getCampaignPlatform(c)===String(row.plataforma||'').toLowerCase().trim()
   &&(!row.mes||c.mes===row.mes)
   &&(c._bucket||tipoCampanaToBucket(c.tipo_campana))===tipoCampanaToBucket(row.tipo_campana||'AON')
-  &&keys.includes(normalizeMetricKey(c._objective||c.objetivo_detectado||c.objetivo||''))
-  &&(!row.plaza||normalizeMetricKey(c.plaza)===normalizeMetricKey(row.plaza)))
+  &&paidObjectiveKey(c)===paidObjectiveKey(row)
+  &&paidPlace(c).key===paidPlace(row).key)
 }
 
 export function projectionActual(row,campaigns=[]) {

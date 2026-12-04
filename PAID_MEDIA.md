@@ -1,0 +1,61 @@
+# Paid Media: investment, objectives and adaptive breakdown
+
+The four paid routes (Facebook, Instagram, Meta and TikTok) share
+`PaidMediaExplorer` and the pure calculations in `paidMediaHierarchy.js`.
+Organic data is not required to display a paid period: each route receives the
+dashboard's selected month explicitly.
+
+## Sheet contract
+
+The CSV reader uses headers rather than column positions. `tipo_campaña`,
+`tipo_campana` and `Tipo Campaña` normalize to `tipo_campana`. Moving the column
+within Proyección does not change its meaning. Current native order is:
+
+`año, mes, fecha, Medio, tipo_campaña, objetivo, plaza, CPR, presupuesto,
+Resultados, Alcance, Impresiones, RTR%`.
+
+Keep the same period, platform, objective, campaign type and plaza in Campañas
+and Proyección for each planned effort. Each row in Proyección contains that
+combination's budget and goal, rather than another copy of the platform total.
+Repeated rows represent additive planned allocations: do not paste a total and
+its component rows together. Use distinct campaign types for distinct efforts
+with the same platform and objective.
+
+`Audiencia conjunta` is an explicit audience without plaza allocation. An empty
+plaza remains `Sin plaza especificada`; it does not match every city or silently
+become a joint audience. Neither audience is allocated to cities automatically.
+Legacy projections without a campaign type retain the AON fallback in existing
+report exports. New paid hierarchy identifies missing type separately.
+
+## Display rules
+
+1. Always show platform investment and budget for the selected month.
+2. Show only active or planned objectives. Multiple objectives have a selector;
+   one objective renders directly. Results from different objectives are never
+   combined into a displayed performance metric.
+3. Default to grouping by campaign type. Offer the inverse plaza view only when
+   both dimensions contain multiple values.
+4. Skip dimensions with one member at every branch. Move their labels into
+   context instead of repeating the same totals. With a single objective, its
+   investment and budget are already shown in the platform header and are not
+   repeated in the objective metrics.
+5. AON across several plazas opens directly to plaza rows. Several types with a
+   single audience open directly to type rows. Mixed strategies expand only the
+   effort that has multiple plazas. Leaf rows can reveal source campaign names.
+6. Reset expansion on grouping changes and grouping to type when changing
+   objective or period. Keep source finding documents intact.
+
+Actual-only efforts and projection-only efforts are both retained. Missing
+values display a dash; reported zero remains zero. Costs use aggregate spend /
+results, rather than averaging campaign CPRs. The existing reach convention is
+per thousand reached, explicitly labeled. A supplied projection CPR is weighted
+by projected results and labeled `CPR objetivo · Sheet`; when all projection CPRs
+are not supplied, the calculated target uses budget / projected results. A rate
+or frequency is shown only with complete actual impression denominators.
+
+## Verification
+
+`npm test` includes reordered headers, all four platforms, month isolation,
+projection-only and actual-only efforts, both grouping orders, unary levels,
+mixed joint/territorial audiences, missing and zero values, weighted costs,
+projection matching and server rendering of the production component.
