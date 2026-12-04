@@ -13,7 +13,6 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
   const neg = safeNumber(negativo)
   const score = pos - neg          // -100 to +100
   const animScore = useCountUp(score, { duration: 1500, decimals: 0 })
-  const animPos = useCountUp(pos, { duration: 1500, decimals: 0 })
 
   // Convert score to angle: -100 → -90°, 0 → 0°, +100 → +90°
   const angle = (score / 100) * 90
@@ -105,18 +104,18 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
 
       {/* Score + verdict */}
       <div className={`text-center ${compact ? '-mt-2' : '-mt-4'}`}>
-        <p className="text-[10px] uppercase tracking-widest text-white/50 font-semibold mb-1">
-          Score Neto
+        <p className="text-sm text-white/75 font-semibold mb-1">
+          Balance neto
         </p>
         <p className={`${compact ? 'text-2xl' : 'text-4xl'} font-bold font-display text-white tabular-nums`}>
           {animScore > 0 ? '+' : ''}{animScore}
         </p>
         <div
-          className={`inline-flex items-center gap-1.5 ${compact ? 'mt-1.5 px-2.5 py-0.5 text-[10px]' : 'mt-2 px-3 py-1 text-xs'} rounded-full font-bold uppercase tracking-wider`}
+          className={`inline-flex items-center gap-1.5 ${compact ? 'mt-1.5 px-2.5 py-0.5' : 'mt-2 px-3 py-1'} rounded-full text-sm font-bold`}
           style={{
-            background: `${verdict.color}22`,
+            background: `color-mix(in srgb, ${verdict.color} 12%, transparent)`,
             color: verdict.color,
-            border: `1px solid ${verdict.color}44`,
+            border: `1px solid color-mix(in srgb, ${verdict.color} 26%, transparent)`,
           }}
         >
           <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: verdict.color }} />
@@ -125,8 +124,8 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
       </div>
 
       {/* Breakdown */}
-      <div className={`${compact ? 'mt-3 gap-2' : 'mt-6 gap-3'} grid grid-cols-3 w-full`}>
-        <SentimentChip label="Positivo" value={pos} color="var(--dashboard-positive)" animValue={animPos} compact={compact} />
+      <div className={`${compact ? 'mt-3 gap-1.5' : 'mt-6 gap-2'} grid grid-cols-[repeat(3,minmax(0,1fr))] w-full`}>
+        <SentimentChip label="Positivo" value={pos} color="var(--dashboard-positive)" compact={compact} />
         <SentimentChip label="Neutro" value={neutro} color="var(--dashboard-warning)" compact={compact} />
         <SentimentChip label="Negativo" value={neg} color="var(--dashboard-negative)" compact={compact} />
       </div>
@@ -137,13 +136,13 @@ export function SentimentGauge({ positivo = 0, neutro = 0, negativo = 0, size = 
 function SentimentChip({ label, value, color, compact }) {
   return (
     <div
-      className={`rounded-xl text-center ${compact ? 'p-2' : 'p-3'}`}
+      className={`rounded-xl text-center ${compact ? 'px-1 py-1.5' : 'px-1.5 py-2.5'}`}
       style={{
-        background: `${color}15`,
-        border: `1px solid ${color}30`,
+        background: `color-mix(in srgb, ${color} 8%, transparent)`,
+        border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`,
       }}
     >
-      <p className={`uppercase tracking-wider font-semibold mb-1 ${compact ? 'text-[9px]' : 'text-[10px]'}`} style={{ color }}>
+      <p className="text-xs font-semibold mb-1" style={{ color }}>
         {label}
       </p>
       <p className={`${compact ? 'text-base' : 'text-xl'} font-bold font-display text-white tabular-nums`}>
