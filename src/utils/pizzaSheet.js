@@ -19,6 +19,10 @@ function ratio(value) {
 }
 export function date(value) {
   const s = String(value ?? '').trim()
+  if (/^\d{5}(?:\.\d+)?$/.test(s)) {
+    const serial=Number(s)
+    if(serial>=25569&&serial<=109574)return new Date((Math.floor(serial)-25569)*86400000).toISOString().slice(0,10)
+  }
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10)
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
   if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`
@@ -27,6 +31,8 @@ export function date(value) {
 export function monthOf(r) {
   const m = String(r.mes ?? '').trim()
   if (/^\d{4}-(0[1-9]|1[0-2])(?:-|$)/.test(m)) return m.slice(0,7)
+  const monthDate=date(m)
+  if(monthDate)return monthDate.slice(0,7)
   const year = Number(r.ano)
   const named = months.findIndex(v => key(v) === key(m) || key(v).slice(0,3) === key(m)) + 1
   const numeric = /^\d{1,2}$/.test(m) ? Number(m) : named
@@ -38,7 +44,7 @@ export function platform(v) {
 }
 export function normalizePizzaRow(original, sheet) {
   const r = Object.fromEntries(Object.entries(original).map(([k,v]) => [key(k),v]))
-  const out = { ...original, marca: BRAND_ID, mes: monthOf(r), fecha: date(r.fecha) }
+  const out = { ...original, marca: BRAND_ID, mes: monthOf(r), fecha: date(r.fecha) || date(r.mes) }
   const aliases = {
     seguidores:'seguidores', nuevosseguidores:'nuevos_seguidores', publicaciones:'publicaciones', alcance:'alcance', impresiones:'impresiones',
     interacciontotal:'interacciones', interacciones:'interacciones', interaccion:'interacciones', reproduccionesdevideo:'views', views:'views', reproduccionescompletas:'reproducciones_completas',
