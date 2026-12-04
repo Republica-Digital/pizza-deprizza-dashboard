@@ -50,9 +50,9 @@ function getGroups(rows) {
 }
 
 function getComplianceColor(pct) {
-  if (pct >= 100) return '#22c55e'
-  if (pct >= 80)  return '#facc15'
-  return '#ef4444'
+  if (pct >= 100) return 'var(--dashboard-positive)'
+  if (pct >= 80) return 'var(--dashboard-warning)'
+  return 'var(--dashboard-negative)'
 }
 
 function computePct(real, meta) {
@@ -207,7 +207,7 @@ function MetricSlide({ metricRows, color, selectedMonth }) {
           return (
             <span
               className="text-xs font-bold px-2.5 py-1 rounded-full"
-              style={{ background: `${c}22`, color: c, border: `1px solid ${c}44` }}
+              style={{ background: `color-mix(in srgb, ${c} 10%, transparent)`, color: c, border: `1px solid color-mix(in srgb, ${c} 25%, transparent)` }}
             >
               {truncTo(pct, 0)}% este mes
             </span>
@@ -314,7 +314,7 @@ function MetricCarousel({ metrics, color, selectedMonth }) {
               style={{
                 width:  i === index ? 20 : 6,
                 height: 6,
-                background: i === index ? color : 'rgba(255,255,255,0.2)',
+                background: i === index ? 'var(--dashboard-series-accent)' : 'var(--dashboard-neutral-bar)',
               }}
               title={m.key}
             />
@@ -324,17 +324,13 @@ function MetricCarousel({ metrics, color, selectedMonth }) {
 
       {/* Metric name pills — quick jump */}
       {metrics.length > 1 && (
-        <div className="flex flex-wrap gap-1.5 justify-center">
+        <div className="dashboard-choice justify-center">
           {metrics.map((m, i) => (
             <button
               key={i}
+              type="button"
+              aria-pressed={i === index}
               onClick={() => scrollTo(i)}
-              className="text-[10px] px-2 py-0.5 rounded-full transition-all"
-              style={{
-                background: i === index ? `${color}22` : 'rgba(255,255,255,0.05)',
-                color:      i === index ? color : 'rgba(255,255,255,0.4)',
-                border:     `1px solid ${i === index ? color + '44' : 'rgba(255,255,255,0.08)'}`,
-              }}
             >
               {m.key}
             </button>
@@ -469,8 +465,8 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
     >
       {/* Platform header */}
       <div
-        className="flex items-center gap-3 px-5 py-4 border-b border-white/10"
-        style={{ background: `${color}12` }}
+        className="projection-platform-header flex items-center gap-3 px-5 py-4 border-b border-white/10"
+        style={{ '--projection-platform-fill': `${color}12` }}
       >
         <div
           className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -519,8 +515,8 @@ function PlatformCard({ platform, allRows, selectedMonth, syncedObjective, onObj
 
           {objectives.length === 1 && activeObjective && (
             <span
-              className="text-xs px-2.5 py-1 rounded-full font-medium"
-              style={{ background: `${color}22`, color, border: `1px solid ${color}44` }}
+              className="projection-objective-chip text-xs px-2.5 py-1 rounded-full font-medium"
+              style={{ background: `${color}22`, '--projection-objective-ink': color, border: `1px solid ${color}44` }}
             >
               {activeObjective}
             </span>

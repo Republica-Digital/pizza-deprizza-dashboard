@@ -74,7 +74,7 @@ export function KeyFindingsStrip({ items = [], accent = '#facc15', max = 3 }) {
         >
           <div className="absolute inset-y-3 left-0 w-[2px] rounded-r-full" style={{ background: accent }} />
           <div className="pl-2">
-            <span className="text-[9px] uppercase tracking-[0.18em] font-bold" style={{ color: accent }}>Hallazgo clave</span>
+            <span className="dashboard-accent-label text-xs uppercase tracking-[0.18em] font-bold" style={{ '--dashboard-editorial-ink': accent }}>Hallazgo clave</span>
             <p className="text-sm font-semibold font-display text-white leading-snug mt-1.5">{item.titulo || 'Hallazgo'}</p>
           </div>
         </motion.div>
@@ -161,7 +161,7 @@ export function PaidMediaExecutiveCard({ items = [], accent = '#facc15' }) {
             <Lightbulb className="w-3.5 h-3.5" style={{ color: accent }} />
           </span>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] font-bold" style={{ color: accent }}>Lectura de Paid Media</p>
+            <p className="dashboard-accent-label text-xs uppercase tracking-[0.18em] font-bold" style={{ '--dashboard-editorial-ink': accent }}>Lectura de Paid Media</p>
             <p className="text-[11px] text-white/35">Hallazgo ejecutivo</p>
           </div>
         </div>

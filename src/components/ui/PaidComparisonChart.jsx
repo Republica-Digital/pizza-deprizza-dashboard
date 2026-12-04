@@ -46,7 +46,7 @@ export function PaidComparisonChart({nodes,selectedKey,onSelect,metric,onMetricC
           <YAxis type="number" width={62} domain={[0,series.max*1.08]} tick={{fill:'var(--dashboard-muted)',fontSize:12}} tickLine={false} axisLine={false} tickFormatter={value=>metric==='fulfillment'?`${formatNumber(value)}%`:metric==='cost'?`$${Number(value).toLocaleString('es-MX',{maximumFractionDigits:series.max<.01?6:3})}`:metric==='spend'?`$${formatNumber(value)}`:formatNumber(value)}/>
           <XAxis type="category" dataKey="label" height={axisHeight} tick={<PaidCategoryTick maxChars={maxChars} fontSize={fontSize}/>} interval={0} tickLine={false} axisLine={false}/>
           <Tooltip cursor={{fill:'var(--dashboard-subtle)'}} content={<ComparisonTooltip metric={metric}/>}/>
-          <Bar name={actualLabel} dataKey="value" fill="#f48416" maxBarSize={28} radius={[4,4,0,0]} isAnimationActive={false} onClick={selectBar}>{rows.map(row=><Cell key={row.key} fill={row.key===selectedKey?'#f48416':'#bc671b'} cursor="pointer"/>)}</Bar>
+          <Bar name={actualLabel} dataKey="value" fill="var(--dashboard-series-accent)" maxBarSize={28} radius={[4,4,0,0]} isAnimationActive={false} onClick={selectBar}>{rows.map(row=><Cell key={row.key} fill={row.key===selectedKey?'var(--dashboard-series-accent)':'var(--dashboard-series-secondary)'} cursor="pointer"/>)}</Bar>
           {series.showGoal&&<Bar name={goalLabel} dataKey="goal" fill="var(--dashboard-neutral-bar)" maxBarSize={28} radius={[4,4,0,0]} isAnimationActive={false} onClick={selectBar}>{rows.map(row=><Cell key={row.key} fill={row.key===selectedKey?'#a79a8d':'var(--dashboard-neutral-bar)'} cursor="pointer"/>)}</Bar>}
         </BarChart>
       </ResponsiveContainer>

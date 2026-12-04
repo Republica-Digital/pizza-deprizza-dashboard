@@ -534,7 +534,7 @@ function PostSlide({ slide, platform, group }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <span className={'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold ' + badgeStyle}>
+        <span className={'post-classification inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold ' + badgeStyle} data-opportunity={isOpportunity}>
           <BadgeIcon className="h-3.5 w-3.5" aria-hidden="true" />
           {label}
         </span>
@@ -563,7 +563,7 @@ function PostSlide({ slide, platform, group }) {
             </dl>
           )}
           {!isNullishString(post.descripcion) && (
-            <div className="rounded-r-xl border-l-2 border-violet-400/70 bg-violet-400/10 px-4 py-3">
+            <div className="dashboard-callout rounded-r-xl border-l-2 border-violet-400/70 bg-violet-400/10 px-4 py-3">
               <h5 className="text-sm font-bold text-violet-200">Hallazgo del post</h5>
               <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-white/85">{post.descripcion}</p>
             </div>

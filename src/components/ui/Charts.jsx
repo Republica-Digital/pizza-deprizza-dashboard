@@ -432,6 +432,7 @@ export function MultiMetricLineChart({
         x={x}
         y={y + offset}
         textAnchor="middle"
+        className="dashboard-chart-value"
         fill={lines[lineIndex]?.color || 'var(--dashboard-fg)'}
         fontSize={10}
         fontWeight={700}

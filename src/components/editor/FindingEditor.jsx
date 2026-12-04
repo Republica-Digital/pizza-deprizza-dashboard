@@ -4,7 +4,7 @@ import { findingCards, findingBlocks } from '../../utils/findingCards.js'
 import { Pagination } from '../ui/Pagination'
 
 export const newBlock = (type = 'paragraph') => ({ id: crypto.randomUUID(), type, text: '', color: '#ffffff', size: 16, bold: false, italic: false, underline: false })
-const textStyle = block => ({ '--finding-color': block.color?.toLowerCase() === '#ffffff' ? 'var(--dashboard-fg)' : block.color, color: 'var(--finding-color, var(--dashboard-fg))', fontSize: `max(.875rem, ${block.size}px)`, fontWeight: block.bold ? 'bold' : undefined, fontStyle: block.italic ? 'italic' : undefined, textDecoration: block.underline ? 'underline' : undefined, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' })
+const textStyle = block => ({ '--finding-color': block.color?.toLowerCase() === '#ffffff' ? 'var(--dashboard-fg)' : block.color, color: 'var(--finding-ink, var(--finding-color, var(--dashboard-fg)))', fontSize: `max(.875rem, ${block.size}px)`, fontWeight: block.bold ? 'bold' : undefined, fontStyle: block.italic ? 'italic' : undefined, textDecoration: block.underline ? 'underline' : undefined, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' })
 
 function FindingText({ blocks }) {
   const content = []

@@ -52,7 +52,7 @@
 .paid-chart-header select{border:1px solid var(--dashboard-edge);background:var(--dashboard-panel);color:var(--dashboard-fg);padding:8px 10px;border-radius:8px;font-size:.875rem;max-width:100%;min-height:36px}
 .paid-chart-legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0 10px;font-size:.8125rem;color:var(--dashboard-muted)}
 .paid-chart-legend span{display:flex;align-items:center;gap:7px}
-.paid-chart-legend i{display:block;width:10px;height:10px;background:#f48416;border-radius:2px}
+.paid-chart-legend i{display:block;width:10px;height:10px;background:var(--dashboard-series-accent);border-radius:2px}
 .paid-chart-legend i.paid-goal-swatch{background:var(--dashboard-neutral-bar)}
 .paid-comparison{display:flex;flex-direction:column}
 .paid-chart-canvas{width:100%;min-width:0;position:relative;flex:1;min-height:clamp(245px,36vw,340px)}

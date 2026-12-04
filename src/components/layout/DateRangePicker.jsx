@@ -172,6 +172,7 @@ export function DateRangePicker({
             <div className="flex border-b border-white/10">
               <button
                 onClick={() => onModeChange('month')}
+                aria-pressed={mode === 'month'}
                 className={`flex-1 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors
                   ${mode === 'month' ? 'text-white bg-white/10' : 'text-white/50 hover:text-white/70'}`}
               >
@@ -179,6 +180,7 @@ export function DateRangePicker({
               </button>
               <button
                 onClick={() => onModeChange('range')}
+                aria-pressed={mode === 'range'}
                 className={`flex-1 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors
                   ${mode === 'range' ? 'text-white bg-white/10' : 'text-white/50 hover:text-white/70'}`}
               >
@@ -192,6 +194,7 @@ export function DateRangePicker({
                 {months.map(m => (
                   <button
                     key={m}
+                    aria-current={m === selectedMonth ? 'true' : undefined}
                     onClick={() => { onMonthChange(m); setOpen(false) }}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors
                       ${m === selectedMonth ? 'bg-white/15 text-white' : 'text-white/60 hover:bg-white/8 hover:text-white'}`}
