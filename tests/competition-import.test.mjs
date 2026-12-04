@@ -46,6 +46,12 @@ test('the production competition views render the imported brand on all three pl
    const html=renderToStaticMarkup(createElement(StaticRouter,{location:`/dashboard/pizza-deprizza/${platform}/competencia`},createElement(CompetenciaSection,{platform,allData:rows,selectedMonth:'2026-11',brandId:'pizza-deprizza',brandConfig:{nombre:'Pizza Deprizza'}})))
    assert(!html.includes('Sin datos de competencia'))
    assert(html.includes(rows.find(row=>row.red===platform).competidor))
+   assert(html.indexOf('Panorama del mes')<html.indexOf('Ranking competitivo'))
+   assert.equal((html.match(/class="competition-stat"/g)||[]).length,6)
+   assert(html.includes('value="interaccion" selected=""'))
+   assert.equal((html.match(/<details\b/g)||[]).length,2)
+   assert(!/<details[^>]*\bopen/.test(html))
+   assert(!html.includes('recharts-wrapper'))
   }
  }finally{await unlink(temporary)}
 })

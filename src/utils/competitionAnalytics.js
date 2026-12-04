@@ -51,10 +51,11 @@ export function getCurrentQuarter(selectedMonth) {
 }
 
 export function normalizeRate(value) {
+  if(value==null||String(value).trim()==='')return null
   const n = Number(value)
   if (!Number.isFinite(n)) return null
   // The source Sheet uses decimal ratios such as 0.043 for 4.3%.
-  return Math.abs(n) <= 1 ? n * 100 : n
+  return n * 100
 }
 
 export function formatCompetitionPercent(value, decimals = 2) {
@@ -88,6 +89,7 @@ export function isMainBrand(row, brandAliases) {
 
 function finiteValues(rows, field) {
   return rows
+    .filter(row=>row?.[field]!=null&&String(row[field]).trim()!=='')
     .map(row => Number(row?.[field]))
     .filter(Number.isFinite)
 }
@@ -144,11 +146,11 @@ export function calculateRanking(data, platform, selectedMonth, metric, brandAli
     .map(row => ({
       ...row,
       isBrand: isMainBrand(row, brandAliases),
-      value: Number(row?.[metric.key]),
+      value: row?.[metric.key]==null||String(row[metric.key]).trim()===''?NaN:Number(row[metric.key]),
     }))
     .filter(row => Number.isFinite(row.value))
     .sort((a, b) => b.value - a.value)
-    .map((row, index) => ({ ...row, position: index + 1 }))
+    .map((row, index, sorted) => ({ ...row, position: sorted.findIndex(peer=>peer.value===row.value)+1 }))
 
   const brandRow = ranking.find(row => row.isBrand) || null
 
@@ -168,6 +170,7 @@ export function calculateVsBrand(value, brandValue) {
 }
 
 export function calculateBenchmarkVariation(value, benchmark) {
+  if(value==null||benchmark==null||String(value).trim()===''||String(benchmark).trim()==='')return null
   const current = Number(value)
   const base = Number(benchmark)
   if (!Number.isFinite(current) || !Number.isFinite(base) || base === 0) return null
@@ -269,7 +272,7 @@ export function buildCompetitionHistorySeries({ rows = [], platform, metricKey, 
   for (const row of platformRows) {
     const id = normalizeText(row.competidor)
     if (!id) continue
-    const value = Number(row?.[metricKey])
+    const value = row?.[metricKey]==null||String(row[metricKey]).trim()===''?NaN:Number(row[metricKey])
     if (Number.isFinite(value)) valueByKey.set(`${row.mes}::${id}`, value)
   }
 

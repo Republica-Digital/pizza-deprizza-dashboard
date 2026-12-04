@@ -553,7 +553,7 @@ function CompetitionMetricPanel({ metricConfig, competitors, series, defaultSele
   )
 }
 
-export function CompetenciaHistory({ platform, allData = [], currentMonth, brandId, brandConfig }) {
+export function CompetenciaHistory({ platform, allData = [], currentMonth, brandId, brandConfig, embedded = false }) {
   const navigate = useNavigate()
   const marcaId = 'pizza-deprizza'
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
@@ -595,7 +595,7 @@ export function CompetenciaHistory({ platform, allData = [], currentMonth, brand
 
   return (
     <div className="space-y-7">
-      <SectionHeader
+      {!embedded && <SectionHeader
         icon={Trophy}
         title={`Histórico de competencia · ${label}`}
         subtitle="Compara a la marca contra sus competidores, mes a mes"
@@ -605,7 +605,7 @@ export function CompetenciaHistory({ platform, allData = [], currentMonth, brand
             <ArrowLeft className="w-3.5 h-3.5" /> Volver a Competencia
           </button>
         }
-      />
+      />}
 
       {!competitors.length ? (
         <EmptyState icon={Trophy} title="Sin histórico de competencia" message={`Todavía no hay datos de Competencia registrados para ${label}.`} />
@@ -634,7 +634,7 @@ export function CompetenciaHistory({ platform, allData = [], currentMonth, brand
             ))}
           </div>
 
-          <CompetitionMetricPanel
+          {!competitors.some(c=>series.filter(row=>Number.isFinite(row[c.id])).length>=2) ? <p className="text-sm text-white/50">Sin datos históricos suficientes para este indicador. Se necesitan al menos dos meses con valores.</p> : <CompetitionMetricPanel
             key={selectedMetric}
             metricConfig={metricConfig}
             competitors={competitors}
@@ -642,7 +642,7 @@ export function CompetenciaHistory({ platform, allData = [], currentMonth, brand
             defaultSelection={defaultSelection}
             scale={scale}
             label={label}
-          />
+          />}
         </div>
       )}
     </div>

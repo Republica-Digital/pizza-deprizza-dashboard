@@ -62,6 +62,15 @@ export function normalizePizzaRow(original, sheet) {
     out.red = out.plataforma
     out.posts = number(r.posts)
     out.interaccion = number(r.interaccion ?? r.interacciones)
+    const netSource=r.nuevosseguidoresnetos ?? r.nuevosseguidores ?? r.crecimientopct
+    if(r.nuevosseguidoresnetos===undefined&&r.nuevosseguidores===undefined&&String(netSource??'').includes('%')) {
+      out.crecimiento_pct=ratio(netSource)
+    } else {
+      const net=number(netSource)
+      out.nuevos_seguidores_netos=net
+      const opening=out.seguidores!==undefined&&net!==undefined?out.seguidores-net:undefined
+      out.crecimiento_pct=opening>0?net/opening:undefined
+    }
   }
   if (sheet === 'proyecciones') {
     out.metrica = r.objetivo
