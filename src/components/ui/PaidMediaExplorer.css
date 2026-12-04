@@ -1,4 +1,4 @@
-.paid-explorer{--paid-accent:#f48416;display:flex;flex-direction:column;gap:28px;color:#fff}
+.paid-explorer{--paid-accent:#f48416;display:flex;flex-direction:column;gap:28px;color:#fff;container-type:inline-size}
 .paid-explorer h2,.paid-explorer h3,.paid-explorer h4,.paid-explorer p{margin:0}
 .paid-explorer h2{font-size:16px;font-weight:600;margin:8px 0}
 .paid-explorer h3{font-size:18px;font-weight:700}
@@ -30,6 +30,43 @@
 .paid-group-switch{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#191715;border-radius:10px}
 .paid-group-switch button{padding:9px 13px;font-size:12px;border-radius:7px;color:#bcb5af}
 .paid-group-switch button[aria-pressed=true]{color:#fff;background:#f4841628}
+.paid-navigator,.paid-child-picker{display:flex;flex-direction:column;gap:16px;min-width:0}
+.paid-child-picker{padding-top:2px;gap:10px}
+.paid-selection-tabs{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.paid-selection-tabs button{padding:9px 13px;min-height:40px;border:1px solid #ffffff20;border-radius:9px;color:#c9c0b8;font-size:12px;background:#191715;max-width:100%;overflow-wrap:anywhere}
+.paid-selection-tabs button:hover{background:#ffffff08;color:#fff}
+.paid-selection-tabs button[aria-pressed=true]{border-color:var(--paid-accent);background:#f4841620;color:#fff}
+.paid-detail-chart{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(320px,1.3fr);gap:18px;align-items:stretch;min-width:0}
+.paid-selected-detail,.paid-comparison{padding:20px;background:#191715;border:1px solid #ffffff12;border-radius:14px;min-width:0}
+.paid-selected-detail{display:flex;flex-direction:column;gap:18px}
+.paid-selected-detail>header h4{font-size:19px;margin:8px 0 4px}
+.paid-breadcrumb{font-size:11px;color:#d7a77c;line-height:1.6;overflow-wrap:anywhere}
+.paid-selected-detail .paid-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;padding:0;background:transparent}
+.paid-selected-detail .paid-metrics dd{font-size:19px}
+.paid-selected-detail>.paid-campaign-list{margin-top:auto}
+.paid-chart-header{display:flex;flex-wrap:wrap;align-items:start;justify-content:space-between;gap:12px}
+.paid-chart-header>div{flex:1 1 180px;min-width:0}
+.paid-chart-header h4{font-size:15px}
+.paid-chart-header .paid-muted{margin-top:5px;font-size:11px}
+.paid-chart-header label{display:flex;flex-direction:column;gap:6px;color:#bcb5af;font-size:11px;max-width:100%}
+.paid-chart-header select{border:1px solid #ffffff20;background:#24201c;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;max-width:100%;min-height:36px}
+.paid-chart-legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0 10px;font-size:11px;color:#c9c0b8}
+.paid-chart-legend span{display:flex;align-items:center;gap:7px}
+.paid-chart-legend i{display:block;width:10px;height:10px;background:#f48416;border-radius:2px}
+.paid-chart-legend i.paid-goal-swatch{background:#6e655e}
+.paid-chart-canvas{width:100%;min-width:0}
+.paid-chart-tooltip{padding:12px 14px;background:#24201c;border:1px solid #ffffff20;border-radius:10px;max-width:280px;font-size:12px;box-shadow:0 8px 24px #0006}
+.paid-chart-tooltip strong{display:block;overflow-wrap:anywhere;color:#fff}
+.paid-chart-tooltip p{display:flex;justify-content:space-between;gap:18px;margin:8px 0 0;color:#d0c6bd}
+.paid-chart-tooltip b{color:#fff;font-variant-numeric:tabular-nums}
+.paid-chart-empty{min-height:280px;display:flex;align-items:center;justify-content:center;color:#bcb5af;font-size:13px;text-align:center}
+.paid-chart-pagination{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:#bcb5af;margin-top:12px}
+.paid-chart-pagination button{padding:8px 10px;border:1px solid #ffffff20;border-radius:7px;color:#fff}
+.paid-chart-pagination button:disabled{opacity:.35;cursor:default}
+.paid-explorer select:focus-visible{outline:2px solid var(--paid-accent);outline-offset:3px}
+@container(max-width:760px){.paid-detail-chart{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.paid-detail-chart{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){.paid-selection-tabs button,.paid-chart-pagination button{min-height:44px}.paid-chart-header select{font-size:16px;min-height:44px}}
 .paid-nodes,.paid-children{display:flex;flex-direction:column;gap:12px}
 .paid-node{background:#181615;border:1px solid #ffffff15;border-radius:14px;min-width:0}
 .paid-node>summary{list-style:none;padding:18px;cursor:pointer}

@@ -1,7 +1,9 @@
-import {useMemo, useState} from 'react'
+import {useId, useMemo, useState} from 'react'
 import {buildPaidMediaModel, buildPaidBreakdown, paidCostLabel} from '../../utils/paidMediaHierarchy.js'
 import {formatCurrency, formatNumber, prevMonth, pctChange} from '../../utils/format.js'
 import {VariationBadge} from './KPICard'
+import {PaidComparisonChart,paidChartValue} from './PaidComparisonChart'
+import {paidNavigation} from '../../utils/paidMediaNavigation.js'
 import './PaidMediaExplorer.css'
 
 const money = value => value == null ? '—' : formatCurrency(value)
@@ -15,9 +17,9 @@ function Metrics({totals, objective, compact = false, previous, year, omitFinanc
     ['Proyección',number(totals.target),'target'],
     ['Cumplimiento',percent(totals.fulfillment),'fulfillment'],
     ...(!omitFinance ? [['Inversión',money(totals.spend),'spend'],['Presupuesto',money(totals.budget),'budget']] : []),
-    [paidCostLabel(objective),money(totals.cost),'cost'],
+    [paidCostLabel(objective),totals.cost==null?'—':paidChartValue(totals.cost,'cost'),'cost'],
   ]
-  if (!compact && totals.targetCost != null) entries.push([totals.targetCostSource==='sheet'?'CPR objetivo · Sheet':'Costo proyectado',money(totals.targetCost),'targetCost'])
+  if (!compact && totals.targetCost != null) entries.push([totals.targetCostSource==='sheet'?'CPR objetivo · Sheet':'Costo proyectado',paidChartValue(totals.targetCost,'cost'),'targetCost'])
   if (!compact && totals.rate != null) entries.push(['Resultado / impresiones',percent(totals.rate),'rate'])
   if (!compact && totals.frequency != null) entries.push(['Frecuencia',decimal(totals.frequency),'frequency'])
   return <dl className={`paid-metrics ${compact?'paid-metrics-compact':''}`}>
@@ -37,29 +39,50 @@ function CampaignList({campaigns, objective}) {
   </details>
 }
 
-function BreakdownNode({node, objective, platform, path}) {
-  const id = `${path}/${node.dimension}:${node.key}`
-  const body = node.children.length ? <div className="paid-children">{node.children.map(child=><BreakdownNode key={child.key} node={child} objective={objective} platform={platform} path={id}/>)}</div> : <CampaignList campaigns={node.campaigns} objective={objective}/>
-  return <details className="paid-node" data-insight-anchor={`paid-${platform}-${id}`}>
-    <summary><div className="paid-node-heading"><span className="paid-chevron" aria-hidden="true">›</span><div><h4>{node.label}</h4>{node.context.length>0 && <p>{node.context.join(' · ')}</p>}</div><span className="paid-node-hint">{node.children.length ? 'Ver desglose' : 'Ver campañas'}</span></div><Metrics totals={node} objective={objective} compact/></summary>
-    <div className="paid-node-body">{body}</div>
-  </details>
+function BreakdownNavigator({nodes,objective,platform,metric,onMetricChange,previous,year,onlyObjective}) {
+  const [selection,setSelection]=useState({primary:null,secondary:null})
+  const controlId=useId()
+  const view=paidNavigation(objective,nodes,selection)
+  const selectPrimary=key=>setSelection({primary:key,secondary:null})
+  const selectSecondary=key=>setSelection({primary:view.primary.key,secondary:key})
+  const selectChart=key=>view.primary?.children.length ? selectSecondary(key) : selectPrimary(key)
+  const dimension=nodes[0].dimension
+  const general=!view.primary
+  return <div className="paid-navigator">
+    <div className="paid-selection-tabs" role="group" aria-label={dimension==='type'?'Seleccionar tipo de campaña':'Seleccionar plaza'}>
+      <button type="button" aria-pressed={general} onClick={()=>selectPrimary(null)}>Vista general</button>
+      {nodes.map(node=><button key={node.key} type="button" aria-pressed={view.primary?.key===node.key} onClick={()=>selectPrimary(node.key)}>{node.label}</button>)}
+    </div>
+    {view.primary?.children.length>0&&<div className="paid-child-picker"><p className="paid-eyebrow">{view.primary.children[0].dimension==='place'?'Plazas':'Tipos de campaña'} · {view.primary.label}</p><div className="paid-selection-tabs" role="group" aria-label={view.primary.children[0].dimension==='place'?'Seleccionar plaza del esfuerzo':'Seleccionar tipo de campaña de la plaza'}>
+      <button type="button" aria-pressed={!view.secondary} onClick={()=>selectSecondary(null)}>Total de {view.primary.label}</button>
+      {view.primary.children.map(node=><button key={node.key} type="button" aria-pressed={view.secondary?.key===node.key} onClick={()=>selectSecondary(node.key)}>{node.label}</button>)}
+    </div></div>}
+    <div className="paid-detail-chart">
+      <section className="paid-selected-detail" aria-label="Datos de la selección" data-insight-anchor={`paid-${platform}-${view.path}`}>
+        <header><p className="paid-breadcrumb">{view.breadcrumbs.join(' / ')}</p><h4>{general?'Total del objetivo':view.current.label}</h4>{view.current.context?.length>0&&<p className="paid-muted">{view.current.context.join(' · ')}</p>}</header>
+        <div aria-live="polite"><Metrics totals={view.current} objective={objective.label} previous={general?previous:null} year={general?year:null} omitFinance={general&&onlyObjective}/></div>
+        <CampaignList key={view.path} campaigns={view.current.campaigns} objective={objective.label}/>
+      </section>
+      <PaidComparisonChart key={view.chartNodes.map(node=>node.key).join('|')} nodes={view.chartNodes} selectedKey={view.chartKey} onSelect={selectChart} metric={metric} onMetricChange={onMetricChange} objective={objective.label} scope={view.scope} controlId={`paid-chart-${platform}-${controlId}`}/>
+    </div>
+  </div>
 }
 
 function ObjectiveExplorer({objective, platform, previous, year, onlyObjective}) {
   const [mode,setMode] = useState('type')
+  const [metric,setMetric] = useState('result')
   const nodes = useMemo(()=>buildPaidBreakdown(objective,mode),[objective,mode])
   const both = objective.types.length>1 && objective.places.length>1
   const context = [objective.types.length===1 && objective.types[0].label,objective.places.length===1 && objective.places[0].label].filter(Boolean)
   const dimension = nodes[0]?.dimension
   return <section className="paid-objective" aria-label={`Resultados de ${objective.label}`}>
     <header><div><p className="paid-eyebrow">Resultados del objetivo</p><h3>{objective.label}</h3>{context.length>0 && <p className="paid-muted">{context.join(' · ')}</p>}</div></header>
-    <div data-insight-anchor={`paid-${platform}-objective-${objective.key}`}><Metrics totals={objective} objective={objective.label} previous={previous} year={year} omitFinance={onlyObjective}/></div>
+    {!nodes.length&&<div data-insight-anchor={`paid-${platform}-objective-${objective.key}`}><Metrics totals={objective} objective={objective.label} previous={previous} year={year} omitFinance={onlyObjective}/></div>}
     {nodes.length>0 ? <section className="paid-breakdown" aria-label="Desglose del objetivo">
-      <div className="paid-breakdown-header"><div><h3>Desglose por {dimension==='type'?'tipo de campaña':'plaza'}</h3><p className="paid-muted">{both?'Elige cómo agrupar y abre un esfuerzo para consultar su detalle.':'Abre una fila para consultar las campañas incluidas.'}</p></div>
+      <div className="paid-breakdown-header"><div><h3>Desglose por {dimension==='type'?'tipo de campaña':'plaza'}</h3><p className="paid-muted">Selecciona una etiqueta para consultar sus cifras y compararlas.</p></div>
         {both && <div className="paid-group-switch" role="group" aria-label="Agrupar desglose por">{[['type','Tipo de campaña'],['place','Plaza']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)}>{label}</button>)}</div>}
       </div>
-      <div key={mode} className="paid-nodes">{nodes.map(node=><BreakdownNode key={node.key} node={node} objective={objective.label} platform={platform} path={objective.key}/>)}</div>
+      <BreakdownNavigator key={mode} nodes={nodes} objective={objective} platform={platform} metric={metric} onMetricChange={setMetric} previous={previous} year={year} onlyObjective={onlyObjective}/>
     </section> : <CampaignList campaigns={objective.campaigns} objective={objective.label}/>}
   </section>
 }

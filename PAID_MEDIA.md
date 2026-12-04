@@ -39,11 +39,38 @@ report exports. New paid hierarchy identifies missing type separately.
    context instead of repeating the same totals. With a single objective, its
    investment and budget are already shown in the platform header and are not
    repeated in the objective metrics.
-5. AON across several plazas opens directly to plaza rows. Several types with a
-   single audience open directly to type rows. Mixed strategies expand only the
-   effort that has multiple plazas. Leaf rows can reveal source campaign names.
-6. Reset expansion on grouping changes and grouping to type when changing
+5. AON across several plazas opens directly to plaza tags. Several types with a
+   single audience open directly to type tags. Tags show one selection in a
+   single data panel rather than a vertical list of repeated cards. Campaign
+   names remain available in a closed details element inside that panel.
+6. Reset selection on grouping changes and grouping to type when changing
    objective or period. Keep source finding documents intact.
+
+## Comparison navigation
+
+Data and chart appear side by side when the actual content width permits it;
+on narrow containers and phones they stack. The general view uses the objective
+totals in the data panel without another copy above it. Platform investment
+remains global.
+
+- Campaign-first: general compares types; selecting AON compares its plazas.
+  Selecting a plaza changes the data panel and highlights its bar while keeping
+  the other plazas of AON in the comparison.
+- Plaza-first: general compares plazas; selecting Nuevo León compares its types.
+  Selecting Navidad changes the data panel and highlights it among the other
+  types in Nuevo León.
+- A leaf with no further split keeps its siblings in the chart. Unary levels
+  remain skipped. No graph is forced when only one comparable element exists.
+- Result bars pair actual with projection. Investment bars pair spend with
+  budget. Fulfillment and cost use a single actual series with their own units.
+  The metric selector remains beside the chart and persists when regrouping.
+  Changing objective or period resets the metric to results.
+- Charts never combine objectives. Missing data remains null; reported zeros
+  remain zero. Up to ten categories fit a chart page; all pages use the same
+  scale for the current comparison. Labels, tooltips, tags and breadcrumbs make
+  the scope explicit. Clicking a bar selects its category, like the matching tag.
+- Cost values retain cents and small unit-cost precision in both panels and
+  chart tooltips.
 
 Actual-only efforts and projection-only efforts are both retained. Missing
 values display a dash; reported zero remains zero. Costs use aggregate spend /
