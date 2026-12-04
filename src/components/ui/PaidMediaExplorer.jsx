@@ -76,8 +76,8 @@ function ObjectiveExplorer({objective, platform, previous, year, onlyObjective})
   const context = [objective.types.length===1 && objective.types[0].label,objective.places.length===1 && objective.places[0].label].filter(Boolean)
   const dimension = nodes[0]?.dimension
   return <section className="paid-objective" aria-label={`Resultados de ${objective.label}`}>
-    <header><div><p className="paid-eyebrow">Resultados del objetivo</p><h3>{objective.label}</h3>{context.length>0 && <p className="paid-muted">{context.join(' · ')}</p>}</div></header>
-    {!nodes.length&&<div data-insight-anchor={`paid-${platform}-objective-${objective.key}`}><Metrics totals={objective} objective={objective.label} previous={previous} year={year} omitFinance={onlyObjective}/></div>}
+    <header data-insight-anchor={`paid-${platform}-objective-${objective.key}`}><div><p className="paid-eyebrow">Resultados del objetivo</p><h3>{objective.label}</h3>{context.length>0 && <p className="paid-muted">{context.join(' · ')}</p>}</div></header>
+    {!nodes.length&&<div><Metrics totals={objective} objective={objective.label} previous={previous} year={year} omitFinance={onlyObjective}/></div>}
     {nodes.length>0 ? <section className="paid-breakdown" aria-label="Desglose del objetivo">
       <div className="paid-breakdown-header"><div><h3>Desglose por {dimension==='type'?'tipo de campaña':'plaza'}</h3><p className="paid-muted">Selecciona una etiqueta para consultar sus cifras y compararlas.</p></div>
         {both && <div className="paid-group-switch" role="group" aria-label="Agrupar desglose por">{[['type','Tipo de campaña'],['place','Plaza']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)}>{label}</button>)}</div>}

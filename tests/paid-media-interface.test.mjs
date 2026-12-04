@@ -25,6 +25,7 @@ test('real paid interface omits unary controls and repeated totals, retaining bo
   assert.equal((cities.match(/<dt>Resultado<\/dt>/g)||[]).length,1)
   assert(!cities.includes('class="paid-node"'))
   assert(cities.includes('Vista general'))
+  assert(cities.includes('data-insight-anchor="paid-facebook-objective-interaccion"'))
   assert(cities.includes('value="result"'))
   const mixed=renderToStaticMarkup(createElement(PaidMediaExplorer,{...props,campaigns:[{...row,plaza:'Nuevo León'},{...row,plaza:'Coahuila'},{...row,tipo_campana:'Navidad'}]}))
   assert(mixed.includes('Agrupar desglose por'));assert(mixed.includes('aria-pressed="true">Tipo de campaña'))
