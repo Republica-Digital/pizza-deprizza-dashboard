@@ -72,6 +72,7 @@ export function KPICard({
   trendData = null,
   accentColor = '#ffffff',
   formatter = null,
+  attribution = null,
 }) {
   const numValue = parseFloat(value)
   const isCountable = !isNaN(numValue) && Math.abs(numValue) < 1e9
@@ -129,6 +130,19 @@ export function KPICard({
 
         {subtitle && (
           <p className="text-xs text-white/50 mb-3">{subtitle}</p>
+        )}
+
+        {attribution && (
+          <div className="dashboard-kpi-attribution">
+            <p className="dashboard-kpi-attribution-label">Atribuíble a Pizza al Pastor</p>
+            <div className="dashboard-kpi-attribution-values">
+              <span className="dashboard-kpi-attribution-number">{attribution.value.toLocaleString('es-MX')}</span>
+              <span className="dashboard-kpi-attribution-share">{attribution.percent.toLocaleString('es-MX', {maximumFractionDigits:1, minimumFractionDigits:1})}% del total</span>
+            </div>
+            <div className="dashboard-kpi-attribution-track" role="meter" aria-label="Porcentaje atribuíble a Pizza al Pastor" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attribution.percent}>
+              <span style={{width: `${attribution.percent}%`}} />
+            </div>
+          </div>
         )}
 
         {trendData && trendData.length > 1 && (

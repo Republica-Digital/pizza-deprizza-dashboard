@@ -1,7 +1,7 @@
 import {passwordRole,signSession,getSession,sessionCookie} from '../server/auth.js'
 import {loadDocument,saveDocument,checkLoginLimit,uploadImage,loadImage} from '../server/storage.js'
 import {validateDocument} from '../server/content.js'
-import {SHEETS,SHEET_ID} from '../src/utils/pizzaSheet.js'
+import {SHEETS,SHEET_ID,OPTIONAL_PAID_SHEETS} from '../src/utils/pizzaSheet.js'
 export async function bodyOf(req) {
   if(req.body && typeof req.body==='object') {if(Buffer.byteLength(JSON.stringify(req.body))>2900000)throw Object.assign(new Error('Contenido demasiado grande'),{status:413});return req.body}
   if(typeof req.body==='string') {if(Buffer.byteLength(req.body)>2900000)throw Object.assign(new Error('Contenido demasiado grande'),{status:413});return JSON.parse(req.body)}
@@ -42,7 +42,15 @@ export default async function handler(req,res) {
         if(!r.ok || /^\s*</.test(text)) throw Object.assign(new Error(`No se pudo leer ${name}. Comparte el Sheet como lector mediante enlace o publícalo como CSV.`),{status:502})
         return [key,text]
       }))
-      return send(200,{sheets:Object.fromEntries(pairs)})
+      const paidPairs=await Promise.all(Object.entries(OPTIONAL_PAID_SHEETS).map(async([key,name])=>{
+        try {
+          const r=await fetch(`https://docs.google.com/spreadsheets/d/${process.env.SHEET_ID || SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`,{signal:AbortSignal.timeout(5000)})
+          const csv=await r.text()
+          if(r.ok && !/^\s*</.test(csv)) return [key,csv]
+        } catch { /* Optional data cannot block the existing dashboard. */ }
+        return [key,'']
+      }))
+      return send(200,{sheets:Object.fromEntries([...pairs,...paidPairs])})
     }
     if(action==='image') {
       const month=url.searchParams.get('month'),id=url.searchParams.get('id')

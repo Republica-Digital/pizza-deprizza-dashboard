@@ -295,3 +295,33 @@
   .dashboard-header-controls .dashboard-theme-picker button,
   .dashboard-choice button, .dashboard-pagination button { min-height: 44px; }
 }
+
+/* Optional campaign contribution within existing social overview KPI cards. */
+.dashboard-main .dashboard-kpi-attribution {
+  margin-top: .75rem;
+  padding: .65rem .7rem;
+  border: 1px solid var(--dashboard-highlight-edge);
+  border-radius: 10px;
+  background: var(--dashboard-highlight);
+  min-width: 0;
+}
+.dashboard-kpi-attribution-label {
+  color: var(--dashboard-accent-text);
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.dashboard-kpi-attribution-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .6rem;
+  margin-top: .35rem;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-kpi-attribution-number { color: var(--dashboard-fg); font-size: 1.05rem; font-weight: 750; overflow-wrap: anywhere; }
+.dashboard-kpi-attribution-share { color: var(--dashboard-accent-text); font-size: .8125rem; font-weight: 650; }
+.dashboard-kpi-attribution-track { height: 5px; margin-top: .45rem; border-radius: 999px; background: var(--dashboard-grid); overflow: hidden; }
+.dashboard-kpi-attribution-track > span { display: block; height: 100%; border-radius: inherit; background: var(--dashboard-series-accent); }
