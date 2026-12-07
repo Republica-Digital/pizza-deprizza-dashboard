@@ -133,11 +133,14 @@ export function KPICard({
         )}
 
         {attribution && (
-          <div className="mt-3 pt-2 border-t border-current/10 text-xs">
-            <p className="text-white/70 font-medium">Atribuíble a Pizza al Pastor</p>
-            <div className="flex flex-wrap items-baseline justify-between gap-1 mt-1">
-              <span className="font-semibold text-white">{attribution.value.toLocaleString('es-MX')}</span>
-              <span className="text-white/70">{attribution.percent.toFixed(1)}% del total</span>
+          <div className="dashboard-kpi-attribution">
+            <p className="dashboard-kpi-attribution-label">Atribuíble a Pizza al Pastor</p>
+            <div className="dashboard-kpi-attribution-values">
+              <span className="dashboard-kpi-attribution-number">{attribution.value.toLocaleString('es-MX')}</span>
+              <span className="dashboard-kpi-attribution-share">{attribution.percent.toLocaleString('es-MX', {maximumFractionDigits:1, minimumFractionDigits:1})}% del total</span>
+            </div>
+            <div className="dashboard-kpi-attribution-track" role="meter" aria-label="Porcentaje atribuíble a Pizza al Pastor" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attribution.percent}>
+              <span style={{width: `${attribution.percent}%`}} />
             </div>
           </div>
         )}
