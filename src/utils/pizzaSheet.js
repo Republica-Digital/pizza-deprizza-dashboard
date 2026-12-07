@@ -3,6 +3,7 @@ import { pizzaTheme } from './brandTheme.js'
 export const BRAND_ID = 'pizza-deprizza'
 export const SHEET_ID = '1L4D2uoSel4MPh059J1i3kfXhdSXBZtB0_i94vbBwtEU'
 export const SHEETS = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', proyecciones: 'Proyección', campanas: 'Campañas', topPosts: 'Top Post', sentiment: 'Sentiment', sentimentCapturas: 'sentiment_capturas', competencia: 'Competencia' }
+export const OPTIONAL_PAID_SHEETS = { facebookPaid: 'Facebook_Paid', instagramPaid: 'Instagram_Paid' }
 export const brandConfig = { marca_id: BRAND_ID, nombre: 'Pizza Deprizza', color_primario: pizzaTheme.primary, logo_url: '' }
 export const key = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
@@ -46,7 +47,7 @@ export function normalizePizzaRow(original, sheet) {
   const r = Object.fromEntries(Object.entries(original).map(([k,v]) => [key(k),v]))
   const out = { ...original, marca: BRAND_ID, mes: monthOf(r), fecha: date(r.fecha) || date(r.mes) }
   const aliases = {
-    seguidores:'seguidores', nuevosseguidores:'nuevos_seguidores', publicaciones:'publicaciones', alcance:'alcance', impresiones:'impresiones',
+    megustadepaginapagados:'me_gusta_pagina_pagados', seguidorespagados:'seguidores_pagados', seguidores:'seguidores', nuevosseguidores:'nuevos_seguidores', publicaciones:'publicaciones', alcance:'alcance', impresiones:'impresiones',
     interacciontotal:'interacciones', interacciones:'interacciones', interaccion:'interacciones', reproduccionesdevideo:'views', views:'views', reproduccionescompletas:'reproducciones_completas',
     inversion:'inversion', presupuesto:'presupuesto', resultados:'resultado', resultado:'resultado', cpr:'cpr_meta',
     comentarios:'comentarios', reacciones:'reacciones', likes:'likes', guardados:'guardados', compartidos:'compartidos', 

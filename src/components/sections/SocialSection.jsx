@@ -1,3 +1,4 @@
+import {socialAttribution} from '../../utils/pizzaAttribution.js'
 import {hasMetric} from '../../utils/metricAvailability.js'
 import {hasPlatformHistory} from '../../utils/availableDashboardHistory.js'
 import {PaidMediaExplorer} from '../ui/PaidMediaExplorer'
@@ -31,7 +32,7 @@ export function PaidMediaSection({platform, month, campanas = [], allCampanas = 
 
 export function SocialSection({
   platform, data, campanas = [], allCampanas = [], proyecciones = [], topPosts = [],
-  observaciones, historical = [], loading, hallazgos = [],
+  observaciones, historical = [], loading, hallazgos = [], attributionRows = [],
 }) {
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
   const navigate = useNavigate()
@@ -101,7 +102,7 @@ export function SocialSection({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {primaryKpis.map((k, i) => (
           <KPICard key={k.key} title={k.title} value={k.value} icon={k.icon}
-            accentColor={k.accent} suffix={k.suffix} formatter={k.fmt} variation={k.variation} variationYear={k.variationYear} delay={i} />
+            accentColor={k.accent} suffix={k.suffix} formatter={k.fmt} variation={k.variation} variationYear={k.variationYear} attribution={socialAttribution(attributionRows, data, platform, k.key)} delay={i} />
         ))}
       </div>
 
@@ -111,7 +112,7 @@ export function SocialSection({
           secondaryKpis.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {secondaryKpis.map((k, i) => (
             <KPICard key={k.key} title={k.title} value={k.value} icon={k.icon}
-              accentColor={k.accent} delay={4 + i} />
+              accentColor={k.accent} attribution={socialAttribution(attributionRows, data, platform, k.key)} delay={4 + i} />
           ))}
         </div>
       )}

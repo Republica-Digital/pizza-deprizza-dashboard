@@ -1,10 +1,10 @@
 import {useState,useEffect,useCallback} from 'react'
 import Papa from 'papaparse'
-import {normalizePizzaRow,SHEETS,brandConfig} from '../utils/pizzaSheet'
+import {normalizePizzaRow,SHEETS,OPTIONAL_PAID_SHEETS,brandConfig} from '../utils/pizzaSheet'
 import {enrichCampaign} from '../utils/campaigns'
 import {api} from '../components/editor/Auth'
 const features={googleAds:false,sentiment:true,competencia:true}
-const initial={empresa:{nombre:'Pizza Deprizza'},facebook:[],instagram:[],tiktok:[],googleAds:[],googleAdsCiudades:[],googleAdsKeywords:[],campanas:[],topPosts:[],sentiment:[],sentimentCapturas:[],competencia:[],hallazgos:[],observaciones:[],proyecciones:[]}
+const initial={empresa:{nombre:'Pizza Deprizza'},facebook:[],instagram:[],tiktok:[],facebookPaid:[],instagramPaid:[],googleAds:[],googleAdsCiudades:[],googleAdsKeywords:[],campanas:[],topPosts:[],sentiment:[],sentimentCapturas:[],competencia:[],hallazgos:[],observaciones:[],proyecciones:[]}
 export function useSheetData() {
  const [data,setData]=useState(initial),[loading,setLoading]=useState(true),[isRefreshing,setRefreshing]=useState(false),[error,setError]=useState(null)
  const load=useCallback(async()=>{
@@ -12,7 +12,8 @@ export function useSheetData() {
   try {
    const {sheets}=await api('action=sheets')
    const next={...initial}
-   for(const name of Object.keys(SHEETS)) {
+   for(const name of Object.keys({...SHEETS,...OPTIONAL_PAID_SHEETS})) {
+    if (OPTIONAL_PAID_SHEETS[name] && typeof sheets[name] !== 'string') continue
     const parsed=Papa.parse(sheets[name],{header:true,skipEmptyLines:'greedy',transformHeader:h=>h.replace(/^\uFEFF/,'').trim()})
     if(parsed.errors.some(e=>e.type==='Quotes'))throw new Error(`CSV no válido en ${SHEETS[name]}`)
     next[name]=parsed.data.map(row=>normalizePizzaRow(row,name)).filter(r=>r.mes)

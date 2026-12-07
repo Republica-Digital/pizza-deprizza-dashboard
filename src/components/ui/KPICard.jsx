@@ -72,6 +72,7 @@ export function KPICard({
   trendData = null,
   accentColor = '#ffffff',
   formatter = null,
+  attribution = null,
 }) {
   const numValue = parseFloat(value)
   const isCountable = !isNaN(numValue) && Math.abs(numValue) < 1e9
@@ -129,6 +130,16 @@ export function KPICard({
 
         {subtitle && (
           <p className="text-xs text-white/50 mb-3">{subtitle}</p>
+        )}
+
+        {attribution && (
+          <div className="mt-3 pt-2 border-t border-current/10 text-xs">
+            <p className="text-white/70 font-medium">Atribuíble a Pizza al Pastor</p>
+            <div className="flex flex-wrap items-baseline justify-between gap-1 mt-1">
+              <span className="font-semibold text-white">{attribution.value.toLocaleString('es-MX')}</span>
+              <span className="text-white/70">{attribution.percent.toFixed(1)}% del total</span>
+            </div>
+          </div>
         )}
 
         {trendData && trendData.length > 1 && (
