@@ -3,7 +3,7 @@ import { pizzaTheme } from './brandTheme.js'
 export const BRAND_ID = 'pizza-deprizza'
 export const SHEET_ID = '1L4D2uoSel4MPh059J1i3kfXhdSXBZtB0_i94vbBwtEU'
 export const SHEETS = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', proyecciones: 'Proyección', campanas: 'Campañas', topPosts: 'Top Post', sentiment: 'Sentiment', sentimentCapturas: 'sentiment_capturas', competencia: 'Competencia' }
-export const OPTIONAL_PAID_SHEETS = { facebookPaid: 'Facebook_Paid', instagramPaid: 'Instagram_Paid' }
+export const OPTIONAL_PAID_SHEETS = { facebookPaid: 'Facebook_Paid', instagramPaid: 'Instagram_Paid', tiktokPaid: 'TikTok_Paid' }
 export const brandConfig = { marca_id: BRAND_ID, nombre: 'Pizza Deprizza', color_primario: pizzaTheme.primary, logo_url: '' }
 export const key = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']

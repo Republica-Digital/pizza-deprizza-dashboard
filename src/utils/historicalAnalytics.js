@@ -1,6 +1,6 @@
 import {hasMetric} from './metricAvailability.js'
-import { safeNumber } from './format'
-import { getCampaignPlatform, normalizeMetricKey } from './campaigns'
+import { safeNumber } from './format.js'
+import { getCampaignPlatform, normalizeMetricKey } from './campaigns.js'
 
 const cleanKey = (value) => normalizeMetricKey(value || '').replace(/\s+/g, ' ').trim()
 
@@ -58,6 +58,7 @@ function aggregatePlatformRows(rows = []) {
       seguidores: finalFollowers,
       alcance: finalReach,
       views: finalViews,
+      nuevos_seguidores: sum('nuevos_seguidores'),
       interacciones: finalInteractions,
       engagement_rate: engagementRate,
       publicaciones,
@@ -89,10 +90,16 @@ export function buildAccountHistory({ facebook = [], instagram = [], tiktok = []
     const tt = maps.tiktok.get(mes) || {}
     const sumAvailable = values => values.some(hasMetric) ? values.reduce((sum,value)=>sum+safeNumber(value),0) : null
     const seguidores = sumAvailable([fb.seguidores,ig.seguidores,tt.seguidores])
-    const alcance = sumAvailable([fb.alcance,ig.alcance,tt.views])
+    const networks = [fb, ig, tt]
+    const alcance = sumAvailable(networks.map(row => row.alcance))
+    const views = sumAvailable(networks.map(row => row.views))
+    const nuevos_seguidores = sumAvailable(networks.map(row => row.nuevos_seguidores))
     const interacciones = sumAvailable([fb.interacciones,ig.interacciones,tt.interacciones])
-    const engagementRate = alcance>0 && interacciones!=null ? interacciones/alcance*100 : null
-    return { mes, seguidores, alcance, interacciones, engagement_rate: engagementRate }
+    const comparableReach = networks.filter(row => row.alcance > 0 && hasMetric(row.interacciones))
+    const engagementRate = comparableReach.length
+      ? sumAvailable(comparableReach.map(row => row.interacciones)) / sumAvailable(comparableReach.map(row => row.alcance)) * 100
+      : null
+    return { mes, seguidores, alcance, views, nuevos_seguidores, interacciones, engagement_rate: engagementRate }
   })
 
   return rows.slice(-maxMonths)

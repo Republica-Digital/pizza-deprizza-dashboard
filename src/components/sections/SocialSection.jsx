@@ -32,7 +32,7 @@ export function PaidMediaSection({platform, month, campanas = [], allCampanas = 
 
 export function SocialSection({
   platform, data, campanas = [], allCampanas = [], proyecciones = [], topPosts = [],
-  observaciones, historical = [], loading, hallazgos = [], attributionRows = [],
+  observaciones, historical = [], loading, hallazgos = [], paidData,
 }) {
   const cfg = PLATFORM_CONFIG[platform] || PLATFORM_CONFIG.facebook
   const navigate = useNavigate()
@@ -73,9 +73,9 @@ export function SocialSection({
 
   const primaryKpis = [
     { key: 'seguidores',    title: 'Seguidores',    value: data.seguidores,    icon: Users,      accent: cfg.accent, variation: pctChange(data.seguidores, prevData?.seguidores), variationYear: pctChange(data.seguidores, yearData?.seguidores) },
-    { key: 'alcance',       title: 'Alcance',       value: data.alcance,       icon: Eye,        accent: '#22d3ee',  variation: pctChange(data.alcance, prevData?.alcance), variationYear: pctChange(data.alcance, yearData?.alcance) },
+    { key: 'alcance',       title: platform === 'facebook' ? 'Espectadores (Antes alcance)' : 'Alcance', anchorTitle: 'Alcance', value: data.alcance, icon: Eye, accent: '#22d3ee', variation: pctChange(data.alcance, prevData?.alcance), variationYear: pctChange(data.alcance, yearData?.alcance) },
     { key: 'interacciones', title: 'Interacciones', value: data.interacciones, icon: Heart,      accent: '#ec4899',  variation: pctChange(data.interacciones, prevData?.interacciones), variationYear: pctChange(data.interacciones, yearData?.interacciones) },
-    { key: 'engagement',    title: 'Engagement',    value: hasMetric(data.engagement_rate) ? engagement : null,                     icon: TrendingUp, accent: '#22c55e', suffix: '%', fmt: v => v, variation: pctChange(parseFloat(engagement), prevEngagement), variationYear: pctChange(parseFloat(engagement), yearEngagement) },
+    { key: 'engagement_rate', title: 'Engagement', value: hasMetric(data.engagement_rate) ? engagement : null, icon: TrendingUp, accent: '#22c55e', suffix: '%', fmt: v => v, variation: pctChange(parseFloat(engagement), prevEngagement), variationYear: pctChange(parseFloat(engagement), yearEngagement) },
   ]
 
   const secondaryKpis = [
@@ -101,8 +101,8 @@ export function SocialSection({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {primaryKpis.map((k, i) => (
-          <KPICard key={k.key} title={k.title} value={k.value} icon={k.icon}
-            accentColor={k.accent} suffix={k.suffix} formatter={k.fmt} variation={k.variation} variationYear={k.variationYear} attribution={socialAttribution(attributionRows, data, platform, k.key)} delay={i} />
+          <KPICard key={k.key} title={k.title} anchorTitle={k.anchorTitle} value={k.value} icon={k.icon}
+            accentColor={k.accent} suffix={k.suffix} formatter={k.fmt} variation={k.variation} variationYear={k.variationYear} attribution={socialAttribution(paidData, data, k.key)} delay={i} />
         ))}
       </div>
 
@@ -112,7 +112,7 @@ export function SocialSection({
           secondaryKpis.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {secondaryKpis.map((k, i) => (
             <KPICard key={k.key} title={k.title} value={k.value} icon={k.icon}
-              accentColor={k.accent} attribution={socialAttribution(attributionRows, data, platform, k.key)} delay={4 + i} />
+              accentColor={k.accent} attribution={socialAttribution(paidData, data, k.key)} delay={4 + i} />
           ))}
         </div>
       )}

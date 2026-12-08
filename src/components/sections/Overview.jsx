@@ -1,5 +1,6 @@
 import {hasMetric} from '../../utils/metricAvailability.js'
-import { Users, Eye, Heart, Megaphone, TrendingUp } from 'lucide-react'
+import {accountAttribution} from '../../utils/pizzaAttribution.js'
+import { Users, UserPlus, Eye, Play, Heart, Megaphone, TrendingUp } from 'lucide-react'
 import { KPICard, KPICardSkeleton } from '../ui/KPICard'
 import { SectionHeader } from '../ui/SectionHeader'
 import { ChartCard } from '../ui/Charts'
@@ -8,12 +9,26 @@ import { KeyFindingsStrip, mergeLegacyObservations } from '../ui/EditorialInsigh
 import { SentimentGauge } from '../ui/SentimentGauge'
 import { safeNumber, formatCurrency, prevMonth, pctChange } from '../../utils/format'
 
+const platformKeys = ['facebook', 'instagram', 'tiktok']
+const socialCards = [
+  { key: 'alcance', title: 'Alcance', icon: Eye, accent: '#22d3ee', anchorTitle: 'Alcance y reproducciones' },
+  { key: 'views', title: 'Visualizaciones', icon: Play, accent: '#a78bfa' },
+  { key: 'interacciones', title: 'Interacciones', icon: Heart, accent: '#ec4899' },
+  { key: 'seguidores', title: 'Seguidores Totales', icon: Users },
+  { key: 'nuevos_seguidores', title: 'Nuevos seguidores acumulados', icon: UserPlus },
+]
+
+function sumPlatformMetric(period, key) {
+  const values = platformKeys.map(platform => period[platform]?.[key]).filter(hasMetric)
+  return values.length ? values.reduce((sum, value) => sum + Number(value), 0) : null
+}
+
 export function Overview({ data, historical, selectedMonth, loading, theme, features, hallazgos = [], observaciones = [], allCampanas = [], allGoogleAds = [] }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => <KPICardSkeleton key={i} />)}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(socialCards.length + 1)].map((_, i) => <KPICardSkeleton key={i} />)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 h-80 rounded-2xl skeleton" />
@@ -23,19 +38,8 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
     )
   }
 
-  const fb = data.facebook
-  const ig = data.instagram
-  const tt = data.tiktok
   const sentiment = data.sentiment
   const showGoogleAds = features?.googleAds !== false
-
-  const records = [fb, ig, tt]
-  const hasSocial = key => records.some(row=>hasMetric(row?.[key]))
-
-  // Aggregate KPIs
-  const totalSeguidores    = safeNumber(fb?.seguidores)    + safeNumber(ig?.seguidores)    + safeNumber(tt?.seguidores)
-  const totalAlcance       = safeNumber(fb?.alcance)       + safeNumber(ig?.alcance)       + safeNumber(tt?.views)
-  const totalInteracciones = safeNumber(fb?.interacciones) + safeNumber(ig?.interacciones) + safeNumber(tt?.interacciones)
   
   // Inversión comes from Campañas + Google Ads (not platform sheets)
   const campInversion = (data.campanas || []).reduce((s, r) => s + safeNumber(r.inversion), 0)
@@ -45,21 +49,14 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
   // Previous month aggregation for variation badges
   const pm = prevMonth(selectedMonth)
   const py = selectedMonth ? `${Number(String(selectedMonth).slice(0, 4)) - 1}-${String(selectedMonth).slice(5, 7)}` : null
-  const prevFb = (historical.facebook || []).find(r => r.mes === pm)
-  const prevIg = (historical.instagram || []).find(r => r.mes === pm)
-  const prevTt = (historical.tiktok || []).find(r => r.mes === pm)
-  const prevSeguidores    = safeNumber(prevFb?.seguidores)    + safeNumber(prevIg?.seguidores)    + safeNumber(prevTt?.seguidores)
-  const prevAlcance       = safeNumber(prevFb?.alcance)       + safeNumber(prevIg?.alcance)       + safeNumber(prevTt?.views)
-  const prevInteracciones = safeNumber(prevFb?.interacciones) + safeNumber(prevIg?.interacciones) + safeNumber(prevTt?.interacciones)
+  const rowsFor = month => Object.fromEntries(platformKeys.map(platform => [
+    platform, (historical[platform] || []).find(row => row.mes === month),
+  ]))
+  const previous = rowsFor(pm)
+  const previousYear = rowsFor(py)
   const prevInversion     = (allCampanas || []).filter(r => r.mes === pm).reduce((s, r) => s + safeNumber(r.inversion), 0) +
     (showGoogleAds ? (allGoogleAds || []).filter(r => r.mes === pm).reduce((s, r) => s + safeNumber(r.inversion), 0) : 0)
 
-  const yearFb = (historical.facebook || []).find(r => r.mes === py)
-  const yearIg = (historical.instagram || []).find(r => r.mes === py)
-  const yearTt = (historical.tiktok || []).find(r => r.mes === py)
-  const yearSeguidores = safeNumber(yearFb?.seguidores) + safeNumber(yearIg?.seguidores) + safeNumber(yearTt?.seguidores)
-  const yearAlcance = safeNumber(yearFb?.alcance) + safeNumber(yearIg?.alcance) + safeNumber(yearTt?.views)
-  const yearInteracciones = safeNumber(yearFb?.interacciones) + safeNumber(yearIg?.interacciones) + safeNumber(yearTt?.interacciones)
   const yearInversion = (allCampanas || []).filter(r => r.mes === py).reduce((s, r) => s + safeNumber(r.inversion), 0) +
     (showGoogleAds ? (allGoogleAds || []).filter(r => r.mes === py).reduce((s, r) => s + safeNumber(r.inversion), 0) : 0)
 
@@ -100,11 +97,17 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
         />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard title="Seguidores Totales" value={(hasSocial('seguidores')) ? totalSeguidores : null}    icon={Users}     accentColor={theme.primary} variation={pctChange(totalSeguidores, prevSeguidores)} variationYear={pctChange(totalSeguidores, yearSeguidores)} delay={0} />
-        <KPICard title="Alcance y reproducciones" subtitle="Alcance de Facebook e Instagram + reproducciones de TikTok"    value={(hasMetric(fb?.alcance)||hasMetric(ig?.alcance)||hasMetric(tt?.views)) ? totalAlcance : null}       icon={Eye}       accentColor="#22d3ee"       variation={pctChange(totalAlcance, prevAlcance)} variationYear={pctChange(totalAlcance, yearAlcance)} delay={1} />
-        <KPICard title="Interacciones"      value={(hasSocial('interacciones')) ? totalInteracciones : null} icon={Heart}     accentColor="#ec4899"       variation={pctChange(totalInteracciones, prevInteracciones)} variationYear={pctChange(totalInteracciones, yearInteracciones)} delay={2} />
-        <KPICard title="Inversión Total"    value={([...(data.campanas||[]),...(showGoogleAds?data.googleAds||[]:[])].some(row=>hasMetric(row.inversion))) ? totalInversion : null}     icon={Megaphone} accentColor="#f59e0b"       variation={pctChange(totalInversion, prevInversion)} variationYear={pctChange(totalInversion, yearInversion)} formatter={v => formatCurrency(v)} delay={3} />
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        {socialCards.map(({ key, title, anchorTitle, icon, accent }, index) => {
+          const value = sumPlatformMetric(data, key)
+          return <KPICard key={key} title={title} anchorTitle={anchorTitle} value={value} icon={icon}
+            accentColor={accent || theme.primary}
+            variation={pctChange(value, sumPlatformMetric(previous, key))}
+            variationYear={pctChange(value, sumPlatformMetric(previousYear, key))}
+            attribution={accountAttribution(data, key, value)} delay={index} />
+        })}
+        <KPICard title="Inversión Total" value={([...(data.campanas||[]),...(showGoogleAds?data.googleAds||[]:[])].some(row=>hasMetric(row.inversion))) ? totalInversion : null}
+          icon={Megaphone} accentColor="#f59e0b" variation={pctChange(totalInversion, prevInversion)} variationYear={pctChange(totalInversion, yearInversion)} formatter={formatCurrency} delay={socialCards.length} />
       </div>
 
       {editorialHallazgos.length > 0 && (
@@ -112,7 +115,6 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
       )}
 
       <div className="dashboard-overview-charts">
-        <AccountHistoricalCarousel historical={historical} campanas={allCampanas} selectedMonth={selectedMonth} theme={theme} />
         {distributedInvestment > 0 && <ChartCard title="Distribución de inversión" subtitle="Participación por plataforma" allowLogScale={false} expandable={false}>
           <ul className="dashboard-investment-bars">
             {investmentData.map(({ name, value }) => {
@@ -131,6 +133,7 @@ export function Overview({ data, historical, selectedMonth, loading, theme, feat
           </ChartCard>
         )}
       </div>
+      <AccountHistoricalCarousel historical={historical} campanas={allCampanas} selectedMonth={selectedMonth} theme={theme} />
     </div>
   )
 }

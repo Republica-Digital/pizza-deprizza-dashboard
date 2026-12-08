@@ -8,6 +8,7 @@ import {
 } from 'recharts'
 import { Maximize2, X, LineChart as LineIcon, Activity } from 'lucide-react'
 import { formatNumber, formatNumberFull, formatMonthShort, truncTo } from '../../utils/format'
+import { historicalScale } from '../../utils/historicalScale.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ChartCard
@@ -387,8 +388,7 @@ export function MultiScaleLineChart({ data, lines, height = 280, xKey = 'mes', e
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MultiMetricLineChart — configurable historical analysis chart.
-// Each selected metric gets its own Y axis so mixed units (reach, followers,
-// ER, spend, CPR) remain readable. Null values are connected without labels.
+// Detail uses a separate scale per line. Linear and log share scales by unit.
 // ─────────────────────────────────────────────────────────────────────────────
 export function MultiMetricLineChart({
   data,
@@ -400,28 +400,21 @@ export function MultiMetricLineChart({
   percentKeys = [],
   connectNulls = true,
 }) {
+  const [chartWidth, setChartWidth] = useState(0)
   if (!data?.length || !lines?.length) return <NoData />
   const h = expanded ? 560 : height
-  const safeData = scale === 'log'
-    ? data.map(row => {
-        const out = { ...row }
-        for (const line of lines) {
-          const n = Number(out[line.key])
-          if (out[line.key] !== null && out[line.key] !== undefined && (!Number.isFinite(n) || n <= 0)) out[line.key] = 1
-        }
-        return out
-      })
-    : data
-
-  const domains = Object.fromEntries(lines.map(line => [line.key, computeAxisDomain(safeData, [line.key])]))
-  const axisIds = lines.map(line => `hist_${line.key}`)
+  const { chartData, axes, axisFor, hiddenInLog } = historicalScale(data, lines, scale, percentKeys)
+  const showLabels = (lines.length === 1 || (lines.length === 2 && data.length <= 8)) && (!chartWidth || chartWidth >= 540)
+  const axisNumber = (axis, value) => {
+    const number = Number(value).toLocaleString('es-MX', { maximumFractionDigits: axis.digits })
+    return axis.unit === 'percent' ? `${number}%` : axis.unit === 'currency' ? `$${number}` : number
+  }
 
   const formatLabel = (line, value) => {
     const n = Number(value)
     if (!Number.isFinite(n)) return ''
-    if (percentKeys.includes(line.key)) return `${n.toFixed(2)}%`
-    if (line.format === 'currency') return `$${formatNumber(n)}`
-    return formatNumber(n)
+    const axis = axes.find(entry => entry.id === axisFor.get(line.key))
+    return axisNumber({ ...axis, digits: Math.max(2, axis.digits) }, n)
   }
 
   const SmartLabel = ({ x, y, value, index, lineIndex }) => {
@@ -444,25 +437,33 @@ export function MultiMetricLineChart({
   }
 
   return (
-    <ResponsiveContainer width="100%" height={h}>
-      <LineChart data={safeData} margin={{ top: 42, right: 26 + Math.max(0, lines.length - 2) * 8, left: 8, bottom: 8 }}>
+    <div>
+    <p className="dashboard-note mb-2" aria-live="polite">
+      {scale === 'detail'
+        ? axes.length > 1 ? 'Cada línea usa su propio eje. Compara su evolución y consulta las cifras en los puntos.' : 'Eje ajustado al rango de los datos para distinguir cambios pequeños.'
+        : scale === 'log'
+          ? `Escala logarítmica por unidad. ${hiddenInLog ? 'Usa Detalle para consultar ceros y valores negativos.' : 'Útil para ver valores de magnitudes muy distintas.'}`
+          : 'Eje lineal por unidad con el cero visible. En Detalle puedes ampliar los cambios pequeños.'}
+    </p>
+    <ResponsiveContainer width="100%" height={h} onResize={setChartWidth}>
+      <LineChart data={chartData} margin={{ top: 35, right: 24, left: 4, bottom: 8 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--dashboard-grid)" />
         <XAxis dataKey={xKey} tickFormatter={formatMonthShort} stroke="var(--dashboard-muted)" tickLine={false} axisLine={false} fontSize={12} />
-        {lines.map((line, idx) => (
+        {axes.map((axis, idx) => (
           <YAxis
-            key={axisIds[idx]}
-            yAxisId={axisIds[idx]}
+            key={axis.id}
+            yAxisId={axis.id}
             orientation={idx === 0 ? 'left' : 'right'}
-            domain={scale === 'log' ? [1, 'auto'] : domains[line.key]}
-            scale={scale === 'log' ? 'log' : 'auto'}
-            tickFormatter={(v) => percentKeys.includes(line.key) ? `${Number(v).toFixed(0)}%` : formatNumber(v)}
-            stroke={idx === 0 ? 'var(--dashboard-muted)' : `${line.color}99`}
+            domain={axis.domain}
+            scale={scale === 'log' ? 'log' : 'linear'}
+            tickFormatter={value => axisNumber(axis, value)}
+            stroke="var(--dashboard-muted)"
             tickLine={false}
             axisLine={false}
-            width={idx === 0 ? 58 : 52}
-            fontSize={10}
-            hide={idx > 0 && lines.length > 2}
-            allowDataOverflow={scale === 'log'}
+            width={axis.unit === 'percent' ? 70 : 88}
+            fontSize={12}
+            hide={idx > 1 || (idx > 0 && chartWidth > 0 && chartWidth < 540)}
+            allowDataOverflow
           />
         ))}
         <Tooltip
@@ -473,7 +474,7 @@ export function MultiMetricLineChart({
         {lines.map((line, idx) => (
           <Line
             key={line.key}
-            yAxisId={axisIds[idx]}
+            yAxisId={axisFor.get(line.key)}
             type="monotone"
             dataKey={line.key}
             name={line.name || line.key}
@@ -486,14 +487,15 @@ export function MultiMetricLineChart({
             isAnimationActive
             animationDuration={800}
           >
-            <LabelList
+            {showLabels && <LabelList
               dataKey={line.key}
               content={(props) => <SmartLabel {...props} lineIndex={idx} />}
-            />
+            />}
           </Line>
         ))}
       </LineChart>
     </ResponsiveContainer>
+    </div>
   )
 }
 

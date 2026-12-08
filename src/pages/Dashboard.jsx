@@ -272,7 +272,7 @@ export function Dashboard() {
                 <SocialSection
                   platform="facebook"
                   data={filteredData.facebook}
-                  attributionRows={showMonthOnly ? data.facebookPaid : []}
+                  paidData={filteredData.facebookPaid}
                   campanas={filteredData.campanas}
                   allCampanas={data.campanas || []}
                   proyecciones={showProyecciones ? (data.proyecciones || []) : []}
@@ -289,7 +289,7 @@ export function Dashboard() {
                 <SocialSection
                   platform="instagram"
                   data={filteredData.instagram}
-                  attributionRows={showMonthOnly ? data.instagramPaid : []}
+                  paidData={filteredData.instagramPaid}
                   campanas={filteredData.campanas}
                   allCampanas={data.campanas || []}
                   proyecciones={showProyecciones ? (data.proyecciones || []) : []}
@@ -305,7 +305,7 @@ export function Dashboard() {
               <Route path="tiktok" element={
                 <TikTokSection
                   data={filteredData.tiktok}
-                  showAttribution={showMonthOnly}
+                  paidData={filteredData.tiktokPaid}
                   campanas={filteredData.campanas}
                   allCampanas={data.campanas || []}
                   proyecciones={showProyecciones ? (data.proyecciones || []) : []}

@@ -73,6 +73,7 @@ export function KPICard({
   accentColor = '#ffffff',
   formatter = null,
   attribution = null,
+  anchorTitle = title,
 }) {
   const numValue = parseFloat(value)
   const isCountable = !isNaN(numValue) && Math.abs(numValue) < 1e9
@@ -96,7 +97,7 @@ export function KPICard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: delay * 0.07, ease: [0.16, 1, 0.3, 1] }}
       className="glass-card dashboard-kpi relative rounded-2xl"
-      data-insight-anchor={`kpi-${title}`}
+      data-insight-anchor={`kpi-${anchorTitle}`}
     >
       <div className="relative">
         {/* Icon + badges row */}
@@ -119,7 +120,7 @@ export function KPICard({
         </div>
 
         <p className="text-xs font-semibold text-white/70 mb-1.5">
-          {title} <InsightPin anchor={`kpi-${title}`} label={title} />
+          {title} <InsightPin anchor={`kpi-${anchorTitle}`} label={title} />
         </p>
 
         <div className="flex items-baseline gap-1 mb-1">
@@ -134,14 +135,14 @@ export function KPICard({
 
         {attribution && (
           <div className="dashboard-kpi-attribution">
-            <p className="dashboard-kpi-attribution-label">Atribuíble a Pizza al Pastor</p>
+            <p className="dashboard-kpi-attribution-label">Paid Media{attribution.coverage ? ` · ${attribution.coverage}` : ''}</p>
             <div className="dashboard-kpi-attribution-values">
-              <span className="dashboard-kpi-attribution-number">{attribution.value.toLocaleString('es-MX')}</span>
-              <span className="dashboard-kpi-attribution-share">{attribution.percent.toLocaleString('es-MX', {maximumFractionDigits:1, minimumFractionDigits:1})}% del total</span>
+              <span className="dashboard-kpi-attribution-number">{attribution.value.toLocaleString('es-MX', {maximumFractionDigits:2})}{attribution.rate ? '%' : ''}</span>
+              {attribution.percent != null && <span className="dashboard-kpi-attribution-share">{attribution.percent.toLocaleString('es-MX', {maximumFractionDigits:1, minimumFractionDigits:1})}% del total</span>}
             </div>
-            <div className="dashboard-kpi-attribution-track" role="meter" aria-label="Porcentaje atribuíble a Pizza al Pastor" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attribution.percent}>
+            {attribution.percent != null && <div className="dashboard-kpi-attribution-track" role="meter" aria-label="Participación de Paid Media" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attribution.percent}>
               <span style={{width: `${attribution.percent}%`}} />
-            </div>
+            </div>}
           </div>
         )}
 

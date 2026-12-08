@@ -27,18 +27,11 @@ import { PLATFORM_CONFIG } from './CompetenciaSection'
 const ICONS = { users: Users, eye: Eye, heart: Heart, activity: Activity }
 
 function ScaleToggle({ scale, onChange }) {
-  return (
-    <div className="inline-flex items-center rounded-xl border border-white/10 bg-white/5 p-1">
-      <button
-        onClick={() => onChange('linear')}
-        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${scale === 'linear' ? 'bg-white/15 text-white' : 'text-white/45 hover:text-white'}`}
-      >Lineal</button>
-      <button
-        onClick={() => onChange('log')}
-        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${scale === 'log' ? 'bg-white/15 text-white' : 'text-white/45 hover:text-white'}`}
-      >Logarítmica</button>
-    </div>
-  )
+  return <div className="dashboard-choice" role="group" aria-label="Escala del histórico">
+    {[['linear', 'Lineal'], ['detail', 'Detalle'], ['log', 'Logarítmica']].map(([value, label]) => (
+      <button key={value} type="button" aria-pressed={scale === value} onClick={() => onChange(value)}>{label}</button>
+    ))}
+  </div>
 }
 
 function MetricSelector({ metrics, selected, onToggle, accent }) {
@@ -126,7 +119,7 @@ function buildInvestmentByMonth(campanas = [], googleAds = []) {
 function FanpageHistory({ rows, platform, currentMonth, accent }) {
   const metrics = getSocialMetricConfig(platform).filter(metric=>hasComparableMonths(rows,[metric.key],currentMonth))
   const [selection, setSelected] = useState([])
-  const [scale, setScale] = useState('linear')
+  const [scale, setScale] = useState('detail')
 
   const available = selection.filter(key=>metrics.some(metric=>metric.key===key))
   const selected = available.length ? available : metrics.slice(0,1).map(metric=>metric.key)
@@ -157,7 +150,7 @@ function FanpageHistory({ rows, platform, currentMonth, accent }) {
         <ScaleToggle scale={scale} onChange={setScale} />
       </div>
       <MetricSelector metrics={metrics} selected={selected} onToggle={toggle} accent={accent} />
-      <ChartCard title={`${primary.label}${selected.length > 1 ? ' y otros KPIs' : ''}`} subtitle="Histórico mensual · etiquetas siempre visibles" allowLogScale={false} expandable>
+      <ChartCard title={`${primary.label}${selected.length > 1 ? ' y otros KPIs' : ''}`} subtitle="Histórico mensual · consulta el valor en cada punto" allowLogScale={false} expandable>
         {({ expanded }) => (
           <MultiMetricLineChart data={chartData} lines={chartLines} scale={scale} expanded={expanded} connectNulls={false} percentKeys={metrics.filter(m => m.format === 'percent').map(m => m.key)} />
         )}
@@ -283,7 +276,7 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
 
   const [quickMode, setQuickMode] = useState('resultados')
   const [selected, setSelected] = useState([])
-  const [scale, setScale] = useState('linear')
+  const [scale, setScale] = useState('detail')
 
   const modes = Object.entries(QUICK_MODES).filter(([key])=>key==='personalizado'||quickModeSelection(kpis,key).some(id=>kpiById.has(id)))
   const activeMode = modes.some(([key])=>key===quickMode) ? quickMode : modes[0]?.[0]
@@ -401,21 +394,26 @@ function PaidMediaHistory({ campanas, platform, currentMonth, accent, socialRows
 
 export function AccountHistoricalCarousel({ historical, campanas = [], selectedMonth, theme }) {
   const [index, setIndex] = useState(0)
-  const [scale, setScale] = useState('linear')
+  const [scale, setScale] = useState('detail')
   const metricOptions = [
     { key: 'seguidores', label: 'Seguidores', color: theme?.primary || '#60a5fa', format: 'number', icon: Users },
     { key: 'alcance', label: 'Alcance', color: '#22d3ee', format: 'number', icon: Eye },
+    { key: 'views', label: 'Visualizaciones', color: '#a78bfa', format: 'number', icon: Eye },
+    { key: 'nuevos_seguidores', label: 'Nuevos seguidores', color: '#fb923c', format: 'number', icon: Users },
     { key: 'interacciones', label: 'Interacciones', color: '#ec4899', format: 'number', icon: Heart },
-    { key: 'engagement_rate', label: 'Engagement Rate', color: '#22c55e', format: 'percent', icon: Activity },
+    { key: 'engagement_rate', label: 'Engagement sobre alcance', color: '#22c55e', format: 'percent', icon: Activity },
     { key: 'inversion_total', label: 'Inversión Total', color: '#f59e0b', format: 'currency', icon: Wallet },
-    { key: 'cpm', label: 'Costo por Mil Alcanzados', color: '#eab308', format: 'currency', icon: Target, better: 'lower' },
+    { key: 'cpm', label: 'Inversión Meta por mil de alcance', color: '#eab308', format: 'currency', icon: Target, better: 'lower' },
   ]
   const rows = useMemo(() => {
     const base = buildAccountHistory({ facebook: historical?.facebook || [], instagram: historical?.instagram || [], tiktok: historical?.tiktok || [] }, 12, selectedMonth)
     const investmentByMonth = buildInvestmentByMonth(campanas, historical?.googleAds || [])
+    const metaInvestment = buildInvestmentByMonth(campanas.filter(row =>
+      ['facebook', 'instagram', 'meta'].includes(row._platform || row.plataforma)), [])
     return base.map(row => {
       const inversion_total = investmentByMonth.get(row.mes) ?? null
-      const cpm = row.alcance > 0 && inversion_total != null ? (inversion_total / row.alcance) * 1000 : null
+      const metaSpend = metaInvestment.get(row.mes)
+      const cpm = row.alcance > 0 && metaSpend != null ? (metaSpend / row.alcance) * 1000 : null
       return { ...row, inversion_total, cpm }
     })
   }, [historical, campanas, selectedMonth])
@@ -427,7 +425,7 @@ export function AccountHistoricalCarousel({ historical, campanas = [], selectedM
   const chartData = rows.map(r => ({ mes: r.mes, [metric.key]: r[metric.key] ?? null }))
   const highlight = getMetricHighlights(rows, metric.key, selectedMonth, metric.better || 'higher')
   return (
-    <ChartCard title="Histórico de performance de la cuenta" subtitle="Un KPI a la vez · acumulado de Facebook + Instagram + TikTok" allowLogScale={false}>
+    <ChartCard title="Histórico de performance de la cuenta" subtitle="Suma de las redes con datos para cada indicador" allowLogScale={false}>
       {({ expanded }) => (
         <div>
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
@@ -565,7 +563,7 @@ export function CompetenciaHistory({ platform, allData = [], currentMonth, brand
   const label = cfg.label
 
   const [selectedMetric, setSelectedMetric] = useState('seguidores')
-  const [scale, setScale] = useState('linear')
+  const [scale, setScale] = useState('detail')
 
   const brandAliases = useMemo(
     () => getBrandAliases(brandId, brandConfig?.nombre),

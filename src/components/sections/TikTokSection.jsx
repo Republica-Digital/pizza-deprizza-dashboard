@@ -1,4 +1,4 @@
-import {tiktokAttribution} from '../../utils/pizzaAttribution.js'
+import {socialAttribution} from '../../utils/pizzaAttribution.js'
 import {hasMetric} from '../../utils/metricAvailability.js'
 import {hasPlatformHistory} from '../../utils/availableDashboardHistory.js'
 import { Music2, Users, Eye, Heart, TrendingUp, Megaphone, Play, LineChart } from 'lucide-react'
@@ -16,7 +16,7 @@ const ACCENT = '#a855f7'
 
 export function TikTokSection({
   data, campanas = [], allCampanas = [], proyecciones = [], topPosts = [],
-  observaciones, historical = [], loading, hallazgos = [], showAttribution = false,
+  observaciones, historical = [], loading, hallazgos = [], paidData,
 }) {
   const activeMonth = data?.mes || null
   const navigate = useNavigate()
@@ -70,12 +70,12 @@ export function TikTokSection({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard title="Seguidores"       value={data.seguidores}        icon={Users}      accentColor={ACCENT}     variation={pctChange(data.seguidores, prevData?.seguidores)} variationYear={pctChange(data.seguidores, yearData?.seguidores)} delay={0} />
-        <KPICard attribution={showAttribution ? tiktokAttribution(campanas, data, 'views') : null} title="Views"            value={data.views}             icon={Play}       accentColor="#f97316"    variation={pctChange(data.views, prevData?.views)} variationYear={pctChange(data.views, yearData?.views)} delay={1} />
-        <KPICard attribution={showAttribution ? tiktokAttribution(campanas, data, 'reproducciones_completas') : null} title="Reproducciones completas"        value={data.reproducciones_completas}          icon={Eye}        accentColor="#a78bfa"    variation={pctChange(data.reproducciones_completas, prevData?.reproducciones_completas)} variationYear={pctChange(data.reproducciones_completas, yearData?.reproducciones_completas)} delay={2} />
-        <KPICard attribution={showAttribution ? tiktokAttribution(campanas, data, 'interacciones') : null} title="Interacciones"    value={data.interacciones}     icon={Heart}      accentColor="#f43f5e"    variation={pctChange(data.interacciones, prevData?.interacciones)} variationYear={pctChange(data.interacciones, yearData?.interacciones)} delay={3} />
+        <KPICard attribution={socialAttribution(paidData, data, 'views')} title="Views"            value={data.views}             icon={Play}       accentColor="#f97316"    variation={pctChange(data.views, prevData?.views)} variationYear={pctChange(data.views, yearData?.views)} delay={1} />
+        <KPICard attribution={socialAttribution(paidData, data, 'reproducciones_completas')} title="Reproducciones completas"        value={data.reproducciones_completas}          icon={Eye}        accentColor="#a78bfa"    variation={pctChange(data.reproducciones_completas, prevData?.reproducciones_completas)} variationYear={pctChange(data.reproducciones_completas, yearData?.reproducciones_completas)} delay={2} />
+        <KPICard attribution={socialAttribution(paidData, data, 'interacciones')} title="Interacciones"    value={data.interacciones}     icon={Heart}      accentColor="#f43f5e"    variation={pctChange(data.interacciones, prevData?.interacciones)} variationYear={pctChange(data.interacciones, yearData?.interacciones)} delay={3} />
       </div>
 
-      {data.vtr !== undefined && <KPICard title="VTR completo" value={data.vtr * 100} suffix="%" icon={Eye} accentColor="#a78bfa" formatter={v => Number(v).toFixed(2)} variation={pctChange(data.vtr, prevData?.vtr)} variationYear={pctChange(data.vtr, yearData?.vtr)} />}
+      {data.vtr !== undefined && <KPICard attribution={socialAttribution(paidData, data, 'vtr')} title="VTR completo" value={data.vtr * 100} suffix="%" icon={Eye} accentColor="#a78bfa" formatter={v => Number(v).toFixed(2)} variation={pctChange(data.vtr, prevData?.vtr)} variationYear={pctChange(data.vtr, yearData?.vtr)} />}
 
       {[
         hasMetric(data.engagement_rate),
@@ -84,15 +84,15 @@ export function TikTokSection({
       ].some(Boolean) && (
         <div className="grid grid-cols-3 gap-4">
           {hasMetric(data.engagement_rate) && (
-            <KPICard title="Engagement" value={hasMetric(data.engagement_rate) ? engagement : null} suffix="%" icon={TrendingUp}
+            <KPICard attribution={socialAttribution(paidData, data, 'engagement_rate')} title="Engagement" value={hasMetric(data.engagement_rate) ? engagement : null} suffix="%" icon={TrendingUp}
               accentColor="#22c55e" formatter={v => v} variation={pctChange(parseFloat(engagement), prevEngagement)} variationYear={pctChange(parseFloat(engagement), yearEngagement)} delay={4} />
           )}
           {hasMetric(data.nuevos_seguidores) && (
-            <KPICard title="Nuevos Seguidores" value={data.nuevos_seguidores}
+            <KPICard attribution={socialAttribution(paidData, data, 'nuevos_seguidores')} title="Nuevos Seguidores" value={data.nuevos_seguidores}
               icon={Users} accentColor={ACCENT} variation={pctChange(data.nuevos_seguidores, prevData?.nuevos_seguidores)} variationYear={pctChange(data.nuevos_seguidores, yearData?.nuevos_seguidores)} delay={5} />
           )}
           {hasMetric(data.publicaciones) && (
-            <KPICard title="Publicaciones" value={data.publicaciones}
+            <KPICard attribution={socialAttribution(paidData, data, 'publicaciones')} title="Publicaciones" value={data.publicaciones}
               icon={Megaphone} accentColor="#a78bfa" variation={pctChange(data.publicaciones, prevData?.publicaciones)} delay={6} />
           )}
         </div>

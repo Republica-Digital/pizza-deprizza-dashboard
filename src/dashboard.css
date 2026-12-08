@@ -163,6 +163,10 @@
 .dashboard-note { color: var(--dashboard-muted); font-size: .875rem; }
 .dashboard-overview-charts { display: grid; gap: var(--dashboard-unit); grid-template-columns: repeat(auto-fit,minmax(min(100%,370px),1fr)); }
 .dashboard-overview-charts:empty { display: none; }
+.dashboard-overview-charts:has(> :only-child) { max-width: 760px; margin-inline: auto; }
+@media (min-width: 1024px) {
+  .dashboard-overview-charts:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+}
 .dashboard-investment-bars { display: grid; gap: .75rem; }
 .dashboard-investment-label { display: grid; grid-template-columns: minmax(0,1fr) auto 3.5rem; gap: .45rem; align-items: baseline; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .dashboard-investment-label > span:first-child { overflow-wrap: anywhere; }
