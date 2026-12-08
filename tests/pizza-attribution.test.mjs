@@ -51,6 +51,15 @@ test('TikTok uses the optional paid sheet and compares VTR as a rate', () => {
   assert.deepEqual(socialAttribution({mes: month, vtr: 0.10}, total, 'vtr'), {value: 10, rate: true})
 })
 
+test('video reproductions use the exact sheet column before a generic views field', () => {
+  for (const sheet of ['facebook', 'instagram', 'tiktok', ...Object.keys(OPTIONAL_PAID_SHEETS)]) {
+    const row = normalizePizzaRow({fecha: '30/11/2026', views: 100, 'reproducciones de video': '10,800'}, sheet)
+    assert.equal(row.views, 10800)
+  }
+  const blank = normalizePizzaRow({fecha: '30/11/2026', views: 100, 'reproducciones de video': ''}, 'instagram')
+  assert.equal(blank.views, undefined)
+})
+
 test('the executive history keeps reach, video views and new followers distinct', () => {
   const [row] = buildAccountHistory({
     facebook: [{mes: month, alcance: 100, views: 20, nuevos_seguidores: 2}],

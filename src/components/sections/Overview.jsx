@@ -12,7 +12,7 @@ import { safeNumber, formatCurrency, prevMonth, pctChange } from '../../utils/fo
 const platformKeys = ['facebook', 'instagram', 'tiktok']
 const socialCards = [
   { key: 'alcance', title: 'Alcance', icon: Eye, accent: '#22d3ee', anchorTitle: 'Alcance y reproducciones' },
-  { key: 'views', title: 'Visualizaciones', icon: Play, accent: '#a78bfa' },
+  { key: 'views', title: 'Reproducciones de video', anchorTitle: 'Visualizaciones', icon: Play, accent: '#a78bfa' },
   { key: 'interacciones', title: 'Interacciones', icon: Heart, accent: '#ec4899' },
   { key: 'seguidores', title: 'Seguidores Totales', icon: Users },
   { key: 'nuevos_seguidores', title: 'Nuevos seguidores acumulados', icon: UserPlus },

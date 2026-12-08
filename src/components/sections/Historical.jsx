@@ -398,7 +398,7 @@ export function AccountHistoricalCarousel({ historical, campanas = [], selectedM
   const metricOptions = [
     { key: 'seguidores', label: 'Seguidores', color: theme?.primary || '#60a5fa', format: 'number', icon: Users },
     { key: 'alcance', label: 'Alcance', color: '#22d3ee', format: 'number', icon: Eye },
-    { key: 'views', label: 'Visualizaciones', color: '#a78bfa', format: 'number', icon: Eye },
+    { key: 'views', label: 'Reproducciones de video', color: '#a78bfa', format: 'number', icon: Eye },
     { key: 'nuevos_seguidores', label: 'Nuevos seguidores', color: '#fb923c', format: 'number', icon: Users },
     { key: 'interacciones', label: 'Interacciones', color: '#ec4899', format: 'number', icon: Heart },
     { key: 'engagement_rate', label: 'Engagement sobre alcance', color: '#22c55e', format: 'percent', icon: Activity },

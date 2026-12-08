@@ -135,14 +135,15 @@ export function KPICard({
 
         {attribution && (
           <div className="dashboard-kpi-attribution">
-            <p className="dashboard-kpi-attribution-label">Paid Media{attribution.coverage ? ` · ${attribution.coverage}` : ''}</p>
+            <p className="dashboard-kpi-attribution-label">Atribuible a Pizza al Pastor</p>
             <div className="dashboard-kpi-attribution-values">
               <span className="dashboard-kpi-attribution-number">{attribution.value.toLocaleString('es-MX', {maximumFractionDigits:2})}{attribution.rate ? '%' : ''}</span>
               {attribution.percent != null && <span className="dashboard-kpi-attribution-share">{attribution.percent.toLocaleString('es-MX', {maximumFractionDigits:1, minimumFractionDigits:1})}% del total</span>}
             </div>
-            {attribution.percent != null && <div className="dashboard-kpi-attribution-track" role="meter" aria-label="Participación de Paid Media" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attribution.percent}>
+            {attribution.percent != null && <div className="dashboard-kpi-attribution-track" role="meter" aria-label="Porcentaje atribuible a Pizza al Pastor" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attribution.percent}>
               <span style={{width: `${attribution.percent}%`}} />
             </div>}
+            {attribution.coverage && <p className="mt-1.5 text-xs text-white/70">Datos de {attribution.coverage}</p>}
           </div>
         )}
 

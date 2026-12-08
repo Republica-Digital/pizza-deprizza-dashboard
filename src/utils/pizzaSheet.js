@@ -48,7 +48,7 @@ export function normalizePizzaRow(original, sheet) {
   const out = { ...original, marca: BRAND_ID, mes: monthOf(r), fecha: date(r.fecha) || date(r.mes) }
   const aliases = {
     megustadepaginapagados:'me_gusta_pagina_pagados', seguidorespagados:'seguidores_pagados', seguidores:'seguidores', nuevosseguidores:'nuevos_seguidores', publicaciones:'publicaciones', alcance:'alcance', impresiones:'impresiones',
-    interacciontotal:'interacciones', interacciones:'interacciones', interaccion:'interacciones', reproduccionesdevideo:'views', views:'views', reproduccionescompletas:'reproducciones_completas',
+    interacciontotal:'interacciones', interacciones:'interacciones', interaccion:'interacciones', views:'views', reproduccionesdevideo:'views', reproduccionescompletas:'reproducciones_completas',
     inversion:'inversion', presupuesto:'presupuesto', resultados:'resultado', resultado:'resultado', cpr:'cpr_meta',
     comentarios:'comentarios', reacciones:'reacciones', likes:'likes', guardados:'guardados', compartidos:'compartidos', 
   }
